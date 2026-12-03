@@ -1,99 +1,108 @@
 ---
 name: fibo-testing
-description: 在已签署 spec.md 之后规划并维护 test.md，建立 AC↔TC、src→test 镜像路径、测试层级、TDD 模式与最终验证门禁；也在 fibo-executing-plan 完成任务后运行真实验证并回填证据。适用于新功能、行为变更、回归修复和特征化重构；不负责修改生产代码、测试代码或执行 git 写操作。
+description: Plan and maintain test.md after spec.md is signed, covering AC↔TC traceability, mirrored src→test paths, test levels, TDD modes and final verification gates. Also run real verification and record evidence after fibo-executing-plan finishes its tasks. Use for new features, behavior changes, regression fixes and characterization refactoring. Does not modify production or test code or perform Git writes.
 ---
 
-# Fibo 测试与验证 skill
+# Fibo testing and verification skill
 
-> 本 skill 把 `test.md` 定义为 HOW TO PROVE：上承 `spec.md` 的预期行为，下接 `design.md` 的可测试接口、`plan.md` 的任务和真实自动化测试。
-> 边界：它只覆盖已有已签署 spec 的 SDD feature；不强迫无 spec 的临时 bugfix / 探索性工作创建五件套。
+> This skill defines `test.md` as HOW TO PROVE: it connects the intended behavior in `spec.md` to testable interfaces in `design.md`, tasks in `plan.md` and real automated tests.
+> Scope: SDD features with an existing signed spec. Ad hoc bugfixes or exploratory work without a spec are not required to create the five feature artifacts.
 
-## 适用模式
+## Operating modes
 
-| 模式 | 触发点 | 输入 | 输出 |
+| Mode | Trigger | Input | Output |
 | --- | --- | --- | --- |
-| Shape-A | `spec.md` 已签署、`design.md` 尚未定稿 | spec + 仓库测试约定 | 黑盒验收模型：AC↔TC、正向/反向/边界示例、验证方法 |
-| Shape-B | `design.md` 草稿已完成、`plan.md` 尚未生成 | spec + design + Shape-A 草稿 | 可执行测试契约：层级、文件、数据、环境、命令、TDD 模式 |
-| Verify | `fibo-executing-plan` 的任务已执行完 | spec + design + test + plan + 当前工作树 | 最新真实结果、失败/waiver 及最终门禁状态 |
+| Shape-A | `spec.md` is signed; `design.md` is not finalized | spec + repository test conventions | Black-box acceptance model: AC↔TC, positive/negative/boundary examples and verification methods |
+| Shape-B | The `design.md` draft is complete; `plan.md` does not yet exist | spec + design + Shape-A draft | Executable test contract: levels, files, data, environment, commands and TDD modes |
+| Verify | `fibo-executing-plan` has executed its tasks | spec + design + test + plan + current working tree | Latest real results, failures/waivers and final-gate status |
 
-Shape-A 与 Shape-B 由 `fibo-writing-plan` 在内存中串行调用；全部硬校验通过后，才与 `design.md`、`plan.md` 一起写入磁盘。不得把半成品 `test.md` 留在 feature 目录。
+`fibo-writing-plan` invokes Shape-A and Shape-B serially in memory. Write `test.md` together with `design.md` and `plan.md` only after all hard checks pass. Do not leave an unfinished `test.md` in the feature directory.
 
-详细集成规则见 `references/sdd-tdd-integration-guide.md`；生成文档时必须使用 `references/test.template.md`。
+Use `references/test.template.md` when generating the document. Planning and epic orchestration follow `fibo-writing-plan`; execution and repair follow `fibo-executing-plan`; document lifecycle and sync follow `fibo-conventions`.
 
-## 核心原则
+## Core principles
 
-1. **预期行为来自签署后的 spec**：不得为了匹配当前代码而改写测试 oracle。
-2. **测试先影响设计，再影响任务**：先形成黑盒例子，再让设计提供测试接缝，最后让 plan 引用 TC。
-3. **行为验证优先自动化**：可执行行为默认使用 `test`；使用 `analysis`、`inspection` 或 `demonstration` 时必须写明不可合理自动化的原因。
-4. **不迷信单一覆盖率**：以 AC、风险和关键分支覆盖为硬约束；覆盖率阈值仅在项目已有标准或 AC 明确要求时采用。
-5. **RED 必须可信**：失败必须由目标行为尚未实现或缺陷仍存在引起；环境、依赖、语法或无关编译失败不能算 RED。
-6. **验证者不修实现**：Verify 模式只运行命令、判定结果、回填证据；修复返回 `fibo-executing-plan`。
-7. **命令只维护一份**：RED / BASELINE / 目标验证命令以 test.md §5 为准；plan.md 只引用对应行，不复制出第二份可漂移的命令。
-8. **新增测试源码镜像 `src/`**：以拥有目标 `src/` 的最近项目根为基准，`test/` 与 `src/` 同级，并原样镜像去掉 `src/` 前缀后的目录；例如 `src/a/c` 对应 `test/a/c`。
+1. **Intended behavior comes from the signed spec**: never rewrite a test oracle to match current code.
+2. **Tests influence design before tasks**: form black-box examples first, let the design provide test seams, then reference TC from the plan.
+3. **Automate behavior verification by default**: executable behavior uses `test`; justify why automation is not reasonable when choosing `analysis`, `inspection` or `demonstration`.
+4. **Treat AC, risk and critical-branch coverage as hard constraints**: apply a coverage threshold only when the project already requires it or an AC explicitly specifies it.
+5. **RED must be trustworthy**: failure must come from missing target behavior or the reproduced defect. Environment, dependency, syntax or unrelated compilation failures do not count as RED.
+6. **The verifier does not repair implementation**: Verify runs commands, judges results and records evidence; return repairs to `fibo-executing-plan`.
+7. **Maintain one command source**: RED / BASELINE / TARGET commands live in test.md §5. plan.md references those rows instead of maintaining another command set.
+8. **New test sources mirror `src/`**: use the nearest project root owning the target `src/`. Its sibling `test/` preserves the directories after the `src/` prefix; for example, `src/a/c` maps to `test/a/c`.
 
-## 生命周期
+## Lifecycle
 
 ```mermaid
 flowchart TD
-  signed_spec_001["已签署 spec.md"] --> shape_acceptance_002["Shape-A<br/>形成 AC↔TC 与黑盒示例"]
-  shape_acceptance_002 --> testable_design_003["设计可测试接口与观测点"]
-  testable_design_003 --> shape_realization_004["Shape-B<br/>补齐测试层级、文件与命令"]
-  shape_realization_004 --> executable_plan_005["plan.md 引用 TC 与 TDD 模式"]
+  signed_spec_001["Signed spec.md"] --> shape_acceptance_002["Shape-A<br/>Form AC↔TC and black-box examples"]
+  shape_acceptance_002 --> testable_design_003["Design testable interfaces and observation points"]
+  testable_design_003 --> shape_realization_004["Shape-B<br/>Complete test levels, files and commands"]
+  shape_realization_004 --> executable_plan_005["plan.md references TC and TDD modes"]
   executable_plan_005 --> tdd_execution_006["RED / BASELINE → GREEN → REFACTOR"]
-  tdd_execution_006 --> final_verification_007["Verify<br/>目标测试 + 回归 + 静态门禁"]
-  final_verification_007 -->|通过| diff_recording_008["进入 fibo-recording-diff"]
-  final_verification_007 -->|失败| execution_repair_009["返回 executing-plan 处理"]
-  final_verification_007 -->|用户显式豁免| waived_completion_010["记录 waiver<br/>以不完整结果结束"]
+  tdd_execution_006 --> final_verification_007["Verify<br/>Targeted tests + regression + static gates"]
+  final_verification_007 -->|PASS| diff_recording_008["Enter fibo-recording-diff"]
+  final_verification_007 -->|FAIL| execution_repair_009["Return to executing-plan for repair"]
+  final_verification_007 -->|Explicit user waiver| waived_completion_010["Record waiver<br/>Report an incomplete outcome"]
 ```
 
-## Shape 模式
+## Shape modes
 
-### Shape-A：从需求形成验收模型
+### Shape-A: derive the acceptance model from requirements
 
-1. 提取 `SPEC_AC`；为每个 AC 建立至少一个 `TC-NN`。
-2. 每个 TC 写明前置条件、动作、可判定预期，以及适用的反向、边界、异常或不利条件。
-3. 为每个 TC 指定验证方法：`test | analysis | inspection | demonstration`。
-4. 对安全、性能、兼容性等非功能 AC 写明量化阈值、负载/样本和判定方式。
-5. 此阶段只定义外部可观察结果，不猜测具体函数、文件或 mock。
-6. 如果无法为某条 AC 写出无歧义 oracle，或例子暴露出 AC 之间矛盾，停止 Shape；返回 `fibo-brainstorming` 修订并重新签署 spec，不得自行补意图。
+1. Extract `SPEC_AC`; create at least one `TC-NN` for every AC.
+2. Give each TC preconditions, an action, a decidable expected result and applicable negative, boundary, exception or adverse conditions.
+3. Select a verification method for every TC: `test | analysis | inspection | demonstration`.
+4. For nonfunctional AC such as security, performance or compatibility, specify measurable thresholds, loads/samples and decision criteria.
+5. Define externally observable outcomes at this stage; do not guess functions, files or mocks.
+6. If an AC has no unambiguous oracle or examples expose conflicting AC, stop Shape and return to `fibo-brainstorming` for revision and renewed sign-off. Do not invent requirement intent.
 
-### Shape-B：从设计形成可执行契约
+Verification methods:
 
-1. 为每个 TC 选择最低成本且足以证明行为的层级：unit / component / contract / integration / e2e。
-2. 补齐测试文件、fixture/数据、依赖隔离、环境和精确命令；每个测试工件声明 `new` / `existing` 来源以及 `modify`、`read-only` 或 `none` 访问方式。
-   - 对每个 `new` 测试源码，先定位拥有目标 `src/` 的最近项目根，再记录生产源码路径与派生后的测试路径。`src/<relative-directory>/<source-file>` 的测试目录固定为 `test/<relative-directory>/`；文件名与测试后缀沿用该项目 runner 的约定。
-   - 若项目根尚无 `test/`，由对应 task 在可写边界内创建；不得改用 `tests/`、源码旁置 `__tests__/` 或其他目录。
-   - 无单一生产源码映射的共享 fixture/helper 仍须位于该项目的 `test/` 下，并在 test.md 写明 `shared-support` 理由和所选子目录。
-   - `existing` 测试按仓库真实路径引用；本流程不自动迁移历史布局，但新增文件不得沿用历史偏离。
-3. 为进入生产代码任务的 TC 指定 TDD 模式：
-   - `new-behavior`：先 RED；
-   - `regression`：先稳定复现缺陷形成 RED；
-   - `characterization`：先建立 BASELINE GREEN，重构后保持 GREEN；
-   - `reuse-existing`：引用已有自动化测试及其基线证据；
-   - `exempt`：仅用于不产生可执行行为或确实无法合理自动化的任务，必须说明原因。
-4. 建立最终门禁：目标测试、feature/module 回归、lint/typecheck/build，以及 AC 要求的安全/性能检查。
-5. Epic 根 test.md 不伪造 task：master TC 要么标为 `delegated: <sub-feature>/TC-NN`，由子 feature 拥有 TDD 模式和任务；要么标为 `epic-verification-only`，只在跨 feature 最终门禁执行。
+| Method | Suitable evidence | Required detail |
+| --- | --- | --- |
+| `test` | Executable behavior, error paths and interface contracts | Repeatable execution with a self-checking result; the default for executable behavior |
+| `analysis` | Performance models, static properties or constraints difficult to execute directly | Inputs, calculations and decision thresholds |
+| `inspection` | Documents, configuration or generated-artifact structure | Inspection criteria; cannot replace an applicable automated behavior test |
+| `demonstration` | Visual behavior or manual interaction | Steps, expected observations and the reason automation is not reasonable |
 
-### 写盘前硬校验
+### Shape-B: derive an executable contract from the design
 
-- `TEST_AC = SPEC_AC`：不得漏 AC，也不得越界引用。
-- 每个行为 AC 至少有一个自动化 TC；例外必须有理由和替代验证。
-- 错误、禁止行为或异常路径 AC 至少有一个负向 TC。
-- 所有 TC ID 唯一，且 plan 只能引用已存在的 TC。
-- 每个需要新增/修改测试或实现的 TC 都映射到至少一个 task；仅复用既有证据或只在最终门禁运行的 TC 可标为 `verification-only`，并写明理由。Epic master TC 可用显式 `delegated` 映射代替本地 task。
-- 普通 feature 的 `verification-only` 只豁免该 TC 的 task 映射，不豁免其 AC 的 plan 覆盖；`PLAN_AC` 仍须覆盖全部 `SPEC_AC`。
-- 每个 `prod-code` 任务都引用 TC、TDD 模式和 test.md §5 的契约行；不得在 plan.md 另写一套 RED/GREEN 命令。
-- 每个有具体路径的测试工件都声明来源 `new` 或 `existing`；`none` 不声明路径或来源。缺少来源时无法判断镜像规则，属于硬失败。
-- 标为 `modify` 的测试工件必须进入对应 task 的 involved-files 可写边界；`read-only` 工件不得因追踪需要而被误列为可修改文件。
-- 每个标为 `new` 的测试源码都声明目标生产源码，并通过路径镜像校验：最近项目根下的 `src/<relative-path>` 只能映射到同级 `test/<relative-path>`；测试文件名后缀可按 runner 约定变化，但中间目录不得变化。
-- 新增 shared fixture/helper 若没有一对一源码映射，必须声明 `shared-support`，且路径仍位于同一项目根的 `test/` 下；运行时 coverage、截图、报告等产物不属于本测试源码路径契约。
-- 行为 AC 不得仅以 `grep`、`ls`、文件存在或 build success 作为证明。
+1. Choose the lowest-cost level sufficient to prove each TC: unit / component / contract / integration / e2e.
+2. Specify test files, fixtures/data, dependency isolation, environment and exact commands. Each test artifact declares origin `new` / `existing` and access `modify`, `read-only` or `none`.
+   - For every `new` test source, locate the nearest project root owning the target `src/`; record both the production source and derived test path. `src/<relative-directory>/<source-file>` maps to test directory `test/<relative-directory>/`. Follow that project's runner conventions for filenames and suffixes.
+   - If the project root has no `test/`, the corresponding task creates it within its writable boundary. Do not substitute `tests/`, a source-adjacent `__tests__/` or another directory.
+   - Shared fixtures/helpers without one production-source mapping still belong under that project's `test/`. Record the `shared-support` reason and chosen subdirectory in test.md.
+   - Reference `existing` tests at their real repository paths. This flow does not migrate historical layouts; new files must not inherit historical deviations.
+3. Assign a TDD mode to TC entering production-code tasks:
+   - `new-behavior`: establish RED first;
+   - `regression`: reproduce the defect reliably as RED first;
+   - `characterization`: establish BASELINE GREEN and preserve it through refactoring;
+   - `reuse-existing`: reference existing automated tests and their baseline evidence;
+   - `exempt`: only for tasks without executable behavior or where reasonable automation is unavailable; explain the reason.
+4. Define final gates: targeted tests, feature/module regression, lint/typecheck/build and security/performance checks required by AC.
+5. Epic root test.md does not invent tasks. Each master TC is either `delegated: <sub-feature>/TC-NN`, with the child owning its TDD mode and task, or `epic-verification-only`, executed at the cross-feature final gate.
 
-任一硬校验失败时，不写 `design.md`、`test.md` 或 `plan.md`，返回规划阶段修正。
+### Hard checks before writing
 
-## 执行状态与 TDD 判定
+- `TEST_AC = SPEC_AC`: no omitted AC or out-of-scope references.
+- Every behavior AC has at least one automated TC; exceptions require a reason and alternate verification.
+- Error, forbidden-behavior or exception-path AC have at least one negative TC.
+- All TC IDs are unique, and the plan references only existing TC.
+- Every TC requiring new/modified tests or implementation maps to at least one task. TC that only reuse existing evidence or run at the final gate may use `verification-only`, with a reason. Epic master TC may use an explicit `delegated` mapping instead of a local task.
+- Ordinary-feature `verification-only` exempts only that TC's task mapping, not its AC's plan coverage. `PLAN_AC` must still cover all `SPEC_AC`.
+- Every `prod-code` task references TC, TDD mode and the test.md §5 contract row. Do not maintain another RED/GREEN command set in plan.md.
+- Every concrete test artifact declares origin `new` or `existing`; `none` has neither path nor origin. Missing origin is a hard failure because the mirror rule cannot be judged.
+- Test artifacts marked `modify` are inside the corresponding task's writable involved-files boundary. Do not mark `read-only` artifacts writable merely for traceability.
+- Every `new` test source declares its target production source and passes the mirror check: `src/<relative-path>` under the nearest project root maps to sibling `test/<relative-path>`. Runner suffixes may vary; intermediate directories must stay unchanged.
+- New shared fixtures/helpers without one source mapping declare `shared-support` and remain under the same project's `test/`. Runtime coverage, screenshots and reports are outside this test-source path contract.
+- `grep`, `ls`, file existence or build success alone cannot prove behavior AC.
 
-TC 状态固定为：
+If any hard check fails, write none of `design.md`, `test.md` or `plan.md`; return to planning for correction.
+
+## Execution states and TDD decisions
+
+TC states are fixed:
 
 - `[×] planned`
 - `[R] red-confirmed`
@@ -104,53 +113,53 @@ TC 状态固定为：
 - `[!] failed`
 - `[↷] waived`
 
-`new-behavior` 和 `regression` 必须先创建或选定目标测试，并观察到符合预期原因的 RED；已有测试可以声明为只读，无须为了形式而改写。`characterization` 和 `reuse-existing` 不制造假 RED，而是先记录 BASELINE GREEN。若目标行为已经存在、回归缺陷无法复现，停止并返回规划/澄清，不得削弱 oracle 来强造 RED。自动化任务完成前必须得到 `[G]`；`exempt` 必须通过约定的替代验证得到 `[V]`；feature 完成前必须得到 `[√]`。
+`new-behavior` and `regression` first create or select a targeted test and observe RED for the expected reason. An existing test may remain read-only; do not rewrite it for formality. `characterization` and `reuse-existing` record BASELINE GREEN instead of manufacturing RED. If the target behavior already exists or a regression cannot be reproduced, stop and return to planning/clarification; never weaken the oracle to force RED. Automated tasks require `[G]`; `exempt` requires the agreed alternate proof and `[V]`; feature completion requires `[√]`.
 
-## Verify 模式
+## Verify mode
 
-按 `test.md` 的命令/步骤顺序执行：
+Execute the commands/steps in the order defined by `test.md`:
 
-1. 本轮所有 targeted tests。
-2. feature/module 回归集。
-3. lint / typecheck / build 等静态门禁。
-4. 风险或 AC 要求的集成、E2E、安全、性能检查。
+1. All targeted tests for this change.
+2. Feature/module regression suites.
+3. Static gates such as lint / typecheck / build.
+4. Integration, E2E, security and performance checks required by risk or AC.
 
-结果规则：
+Result rules:
 
-- 执行前比较当前命令/待验证 revision 与旧证据；任何影响 oracle、命令或实现的变更都会使旧 PASS 失效，先把相关状态退回待验证。
-- 全部通过：更新适用 TC 为 `[√] final-passed`，写入最新证据，返回 `PASS`。
-- 任一失败：更新相关 TC 为 `[!]`，保留命令和失败摘要，返回 `FAIL`；不得自行修改代码或测试。
-- 只有用户明确接受风险时才能写 `[↷]`；必须记录范围、理由、影响和批准语句，返回 `WAIVED`。
-- flaky 重跑不能直接转成 PASS；先记录 flaky，查明原因或由用户显式 waiver。
-- 对 analysis / inspection / demonstration，记录输入、步骤、产物/观察者和判定；agent 无法亲自观察的 demonstration 必须取得执行者的明确结果，不能自行写 PASS。
-- 证据只保留最近一次有效快照和仍有效的失败/waiver；每条证据必须标识被验证的 commit，或在无 git 时标识工作树/环境快照；完整日志留在测试工具或 CI artifact。
+- Before execution, compare current commands and the revision under verification with old evidence. Changes affecting the oracle, commands or implementation invalidate old PASS; first return affected states to pending verification.
+- All pass: update applicable TC to `[√] final-passed`, record the latest evidence and return `PASS`.
+- Any failure: mark affected TC `[!]`, retain the command and failure summary and return `FAIL`. Do not modify code or tests.
+- Use `[↷]` only when the user explicitly accepts the risk. Record scope, reason, impact and the approval statement; return `WAIVED`.
+- A flaky rerun cannot directly become PASS. Record flakiness first, then diagnose the cause or obtain an explicit user waiver.
+- For analysis / inspection / demonstration, record inputs, steps, artifacts/observer and the decision. A demonstration the agent cannot observe requires an explicit result from its executor; the agent cannot invent PASS.
+- Keep only the latest valid evidence snapshot and still-valid failures/waivers. Identify the verified commit, or a working-tree/environment snapshot when Git is unavailable. Keep full logs in the test tool or CI artifact.
 
-`PASS` 才允许以 `Implementation complete ✓` 结束并进入 `fibo-recording-diff`。`WAIVED` 可以继续记录 diff，但必须使用“verification waiver”结果，不得声称完整通过。
+Only `PASS` permits the ending `Implementation complete ✓` and entry into `fibo-recording-diff`. `WAIVED` may proceed to diff recording with a "verification waiver" outcome; never claim complete verification.
 
-## 真相源边界
+## Truth-source boundaries
 
-| 信息 | 真相源 | 允许自动同步的内容 |
+| Information | Truth source | Permitted automatic sync |
 | --- | --- | --- |
-| 预期行为、oracle | 已签署 `spec.md` | 不允许按代码静默改写；行为变更重新进入 brainstorming |
-| 架构、测试接缝 | 已通过规划门禁的 `design.md` | 可按事实修正路径/接口；设计方向变化需重新规划 |
-| 新增测试源码目录 | 本 skill 的 `src/` → `test/` 镜像契约 | 不允许把错误落盘位置反向同步成合法路径；应返回规划/执行修复 |
-| 既有测试路径、命令、环境 | 当前仓库与配置 | 可以按真实仓库修正；不因此迁移历史测试，也不为新增测试放宽镜像规则 |
-| 是否通过 | 最新真实执行 | 只能按运行结果更新 |
+| Intended behavior and oracle | Signed `spec.md` | Never silently rewrite from code; behavior changes return to brainstorming |
+| Architecture and test seams | `design.md` that passed planning gates | Correct factual paths/interfaces; design-direction changes require replanning |
+| New test-source directories | This skill's `src/` → `test/` mirror contract | Do not legitimize an incorrect path through reverse sync; return to planning/execution for repair |
+| Existing test paths, commands and environment | Current repository and configuration | Correct from repository facts; do not migrate historical tests or relax the mirror rule for new tests |
+| Whether verification passed | Latest real execution | Update only from actual results |
 
-## 禁止事项
+## Forbidden actions
 
-- ❌ Shape 模式不得写生产代码、测试代码或运行测试。
-- ❌ Verify 模式不得通过修改测试来迎合当前实现。
-- ❌ 不得把无关失败记录为 RED，也不得把 flaky 重跑成功当作稳定通过。
-- ❌ 不得用全局固定覆盖率替代 AC↔TC 追踪。
-- ❌ 不得把新增测试源码写入 `tests/`、`src/**/__tests__/`、源码同目录或任何未镜像 `src/` 相对目录的路径。
-- ❌ 不得执行 `git add`、`git commit` 或 `git push`。
+- ❌ Shape modes must not write production/test code or run tests.
+- ❌ Verify mode must not change tests to fit current implementation.
+- ❌ Do not record unrelated failures as RED or treat a successful flaky rerun as stable verification.
+- ❌ Do not replace AC↔TC traceability with a universal coverage threshold.
+- ❌ Do not place new test sources in `tests/`, `src/**/__tests__/`, beside source files or at paths that do not mirror the `src/` directories.
+- ❌ Do not run `git add`, `git commit` or `git push`.
 
 ---
-name: Fibo 测试与验证 skill
+name: Fibo testing and verification skill
 
-update-time: 2026-10-10 14:18
+update-time: 2026-11-17 16:47
 
-description: 在规划和执行之间维护 test.md，提供 AC↔TC、src→test 路径契约、可信 TDD 循环与最终验证门禁
+description: Maintains test.md between planning and execution with AC↔TC traceability, mirrored src→test paths, trustworthy TDD and final verification gates
 
 ---

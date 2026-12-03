@@ -33,7 +33,7 @@ Read `analysisNavigation.prompt.md` for standalone cards and compact inline tags
 
 Specialized files cover `c`, `cpp`, `go`, `java`, `javascript`, `typescript`, `python` and `cangjie`. This is a resource inventory, not the parser-support list. Read `../structure-schema.md` before editing. New prompts alone do not extend file discovery or language mapping.
 
-Retired `fileSummary`, `configSummary`, `folderSummary` and `folderSubItem` writing resources are not bundled. Do not restore their JSON article shell, compressed-child model pass, full-structure appendix or failure-placeholder behavior. Legacy copies elsewhere do not make them the default path.
+Legacy `fileSummary`, `configSummary`, `folderSummary` and `folderSubItem` copies may be present for compatibility; current guide writing uses the set in §1. Do not restore their JSON article shell, compressed-child model pass, full-structure appendix or failure-placeholder behavior.
 
 ## 3. Executable artifact tool
 
@@ -43,19 +43,21 @@ Writing resources define article content and tags. The tool defines paths, hashe
 
 ## 4. Refreshing the bundle
 
-The 20 writing resources are exact snapshots of application defaults at the location below. Refresh their built-in text intact and preserve source metadata. The existing extraction prompts retain this skill's English wording; compare their extraction contract before changing them rather than translating them during a writing-resource refresh. Skill-owned references describe orchestration and compatibility boundaries. Check the registry instead of trusting an old count or language list.
+Maintain the 20 writing resources listed in §1 in this directory. Preserve their declared host variables, finite DSL, navigation protocol and layout/role locators using `../template-dsl.md` and `analysisNavigation.prompt.md`. Verify resource selection against the bundled `../../scripts/analysis-artifacts.cjs` tool. The existing extraction prompts retain this skill's English wording; compare their extraction contract in `../structure-schema.md` before changing them rather than translating them during a writing-resource refresh. Validate counts and language lists against the bundled inventory and actual files.
 
-<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-text-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-text-border); color: var(--tag-text-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#backend/src/analyse/prompts/README.md?class=text" style="color: inherit; text-decoration: none;">Document: backend/src/analyse/prompts/README.md</a></span></div>
+Navigation targets below are relative to the skill-suite repository root.
 
-<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-code-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-code-border); color: var(--tag-code-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#backend/src/config/analysis-resource-registry.ts?class=code" style="color: inherit; text-decoration: none;">Code: backend/src/config/analysis-resource-registry.ts</a></span></div>
+<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-text-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-text-border); color: var(--tag-text-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#fibo-code-analysis/references/template-dsl.md?class=text" style="color: inherit; text-decoration: none;">Document: fibo-code-analysis/references/template-dsl.md</a></span></div>
+
+<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-code-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-code-border); color: var(--tag-code-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#fibo-code-analysis/scripts/analysis-artifacts.cjs?class=code" style="color: inherit; text-decoration: none;">Code: fibo-code-analysis/scripts/analysis-artifacts.cjs</a></span></div>
 
 Live Fibo overrides take priority over built-ins. Updating this bundle changes skill guidance only: it does not save overrides, clear backend caches, start analysis or rewrite artifacts. See `../template-dsl.md` for configuration timing and `../pipeline.md` for host execution.
 
 ---
 name: Analysis writing and structure resources
 
-update-time: 2026-10-23 15:29
+update-time: 2026-11-17 16:46
 
-description: Current direct-Markdown writing inventory, retained structure prompts and source-aligned bundle maintenance.
+description: Bundled writing and structure inventory, artifact tooling and resource maintenance.
 
 ---

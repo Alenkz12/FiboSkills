@@ -111,8 +111,6 @@ function observationIdentity(observation) {
   return 'template:' + observation.key;
 }
 /**
- * spec: .fibo/docs/specs/progressive-codebase-understanding/agent-authored-info/spec.md#AC-10
- *
  * Normalize only inputs that the Agent actually consumed. Discovery results retain
  * their request identity, empty result hash and truncation-sensitive result hash.
  */
@@ -510,10 +508,6 @@ async function removeArtifactTemps(fileSystem, targets) {
 }
 
 /**
- * spec: .fibo/docs/specs/progressive-codebase-understanding/analysis-artifact-triplet/spec.md#AC-05
- *
- * design: .fibo/docs/specs/progressive-codebase-understanding/analysis-artifact-triplet/design.md#D3
- *
  * Certify this skill's public pair only after staging and rechecking its exact bytes and inputs.
  */
 async function commitAnalysisArtifactBytes(input) {

@@ -94,7 +94,7 @@ Each file covers one class of "already started doing" scenarios. The agent shoul
 | `sync.md` | Task wrap-up when **this round touched code** (reverse-sync design docs) | Typed truth-source rules, spec/design/test/plan/diff quintet sync, real system `update-time`, and conflict adjudication without rewriting intended behavior to match bad code | A "Updated / Not-updated / No-update-needed" sync report; agent self-checks against `AP-SY-*` |
 | `commit-sync.md` | User **explicitly requests** commit OR doc sync (not run on every wrap-up) | Actually run `git status` / `diff` / `log` commands, `lastSyncHash` uses the full 40-char SHA, do an incremental diff based on `.fibo/index.json`, touching MD must produce a sync report | One commit + one incremental sync report; agent self-checks against `AP-CS-*` |
 | `docs-system.md` | Create or reorganize any file under `.fibo/docs/` | The responsibility boundaries of the six areas specs / architecture / decisions / reports / backlog / ideas, file naming rules, ADR must contain Why-not, reports are snapshots not to be backfilled | New documents landed in the right area with the right template; agent self-checks against `AP-DS-*` |
-| `library-storage.md` | Read / modify `.fibo/library/` storage (reference library references / favorites / index.json / content copies) | library storage layout, the two semantics Mirror pointer vs Content copy, index.json CRUD lifecycle, position must be `.fibo/`-relative, data formats (index item / mermaid.json / document.md) | Correct read/write or explanation of library storage; source of truth points to code such as info.service.ts |
+| `library-storage.md` | Read / modify `.fibo/library/` storage (reference library references / favorites / index.json / content copies) | library storage layout, the two semantics Mirror pointer vs Content copy, index.json CRUD lifecycle, position must be `.fibo/`-relative, data formats (index item / mermaid.json / document.md) | Correct read/write or explanation of library storage using the bundled contract and verified target-workspace implementation facts |
 
 ### `references/anti-patterns.md` (anti-pattern gallery)
 - **When to read**: **a final scan before finishing** any of the five scenarios above; walk the matching group by number prefix (`AP-MD-*` / `AP-CD-*` / `AP-SY-*` / `AP-CS-*` / `AP-DS-*`).
@@ -129,7 +129,7 @@ The `test.md` template is maintained by `fibo-testing/references/test.template.m
 ---
 name: Fibo Collaboration Conventions Entry (L0 dispatcher)
 
-update-time: 2026-11-01 11:27
+update-time: 2026-11-17 15:24
 
 description: The L0 conventions entry for src→test layout, typed truth, the five feature artifacts, document routing, sync, and anti-patterns
 

@@ -137,24 +137,24 @@ flowchart LR
 
 Do not edit observations, hashes or state JSON manually. Facts still require parser output or the supported source-verified extraction fallback. The standalone tool uses bundled resources; backend effective user overrides remain managed by Fibo. Matching file formats do not imply identical execution rules or automatic cross-entry cache reuse.
 
-## 7. Implementation and spec lookup
+## 7. Bundled contract lookup
 
-Inspect the current production boundaries before refreshing these descriptions:
+Use these bundled resources for physical identities and artifact shapes, resource selection and DSL rules, the writing inventory, and standalone sessions/publication. Navigation targets below are relative to the skill-suite repository root.
 
-<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-code-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-code-border); color: var(--tag-code-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#backend/src/analyse/analyse.service.ts?class=code" style="color: inherit; text-decoration: none;">Code: backend/src/analyse/analyse.service.ts</a></span></div>
+<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-text-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-text-border); color: var(--tag-text-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#fibo-code-analysis/references/structure-schema.md?class=text" style="color: inherit; text-decoration: none;">Document: fibo-code-analysis/references/structure-schema.md</a></span></div>
 
-<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-code-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-code-border); color: var(--tag-code-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#backend/src/analyse/analysis-orchestrator.ts?class=code" style="color: inherit; text-decoration: none;">Code: backend/src/analyse/analysis-orchestrator.ts</a></span></div>
+<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-text-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-text-border); color: var(--tag-text-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#fibo-code-analysis/references/template-dsl.md?class=text" style="color: inherit; text-decoration: none;">Document: fibo-code-analysis/references/template-dsl.md</a></span></div>
 
-<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-code-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-code-border); color: var(--tag-code-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#backend/src/analyse/analysis-authoring-runner.ts?class=code" style="color: inherit; text-decoration: none;">Code: backend/src/analyse/analysis-authoring-runner.ts</a></span></div>
+<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-text-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-text-border); color: var(--tag-text-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#fibo-code-analysis/references/prompts/README.md?class=text" style="color: inherit; text-decoration: none;">Document: fibo-code-analysis/references/prompts/README.md</a></span></div>
 
-<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-code-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-code-border); color: var(--tag-code-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#backend/src/analyse/analysis-artifact-publisher.ts?class=code" style="color: inherit; text-decoration: none;">Code: backend/src/analyse/analysis-artifact-publisher.ts</a></span></div>
+<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-code-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-code-border); color: var(--tag-code-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#fibo-code-analysis/scripts/analysis-artifacts.cjs?class=code" style="color: inherit; text-decoration: none;">Code: fibo-code-analysis/scripts/analysis-artifacts.cjs</a></span></div>
 
-Within the supplied specs, `physical-tree-incremental-analysis` supersedes the original planner/generation-wide scheduler; `agent-authored-info` describes direct Markdown and host metadata; `agent-context-resilience` covers the effective context window and byte fuse. Later template configuration fixes resource selection and host-owned layout. Earlier structured-file-guide/navigation-compiler designs are not the current article terminal contract. Preserve signed requirements when proposing behavior changes; do not rewrite them merely to match implementation.
+For work on a target project's analysis host, locate its actual implementation in that workspace before changing runtime behavior. Preserve signed requirements when proposing behavior changes; do not rewrite them merely to match implementation.
 
 ---
 name: Current analysis pipeline
 
-update-time: 2026-10-23 15:29
+update-time: 2026-11-17 16:46
 
 description: Physical-tree scheduling, consumed-input reuse, direct readonly authoring, state-last publication and context resilience in Fibo.
 

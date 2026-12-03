@@ -1,84 +1,84 @@
-# {功能显示名称}测试与验证契约
+# {Feature display name} test and verification contract
 
-> **用途**：说明如何证明 `spec.md` 的每条 AC 已实现，并记录与 `design.md`、`plan.md`、自动化测试及最新验证证据之间的追踪关系。
-> **位置**：`.fibo/docs/specs/<feature-slug>/test.md`
-> **边界**：本文档不复制测试源码，不保存完整测试日志，也不根据当前实现改写预期行为。
+> **Purpose**: Explain how to prove every AC in `spec.md` and trace it through `design.md`, `plan.md`, automated tests and the latest verification evidence.
+> **Location**: `.fibo/docs/specs/<feature-slug>/test.md`
+> **Boundary**: Do not duplicate test source or full test logs, or rewrite expected behavior from the current implementation.
 
-## 1. 范围与风险
+## 1. Scope and risks
 
-- **覆盖范围**：{本轮覆盖的行为、模块和接口}
-- **不覆盖范围**：{明确排除项及原因}
-- **高风险路径**：{关键业务、安全、性能、兼容性或数据风险}
-- **测试层级策略**：{为何选择 unit / component / contract / integration / e2e 的组合}
+- **Covered scope**: {Behaviors, modules and interfaces covered by this change}
+- **Excluded scope**: {Explicit exclusions and reasons}
+- **High-risk paths**: {Critical business, security, performance, compatibility or data risks}
+- **Test-level strategy**: {Why this combination of unit / component / contract / integration / e2e is sufficient}
 
-## 2. AC ↔ TC 追踪矩阵
+## 2. AC ↔ TC traceability matrix
 
-| AC | TC | 验证方法 | 测试层级 | 自动化 | 关联 task / 处置 | 状态 |
+| AC | TC | Verification method | Test level | Automated | Related task / disposition | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| AC-XX | TC-01 | test | unit | 是 | task-01 | [×] planned |
-| AC-YY | TC-02 | demonstration | e2e | 否：{不可合理自动化的原因} | task-02 | [×] planned |
-| AC-YY | TC-03 | test | integration | 是 | verification-only：最终回归门禁 | [×] planned |
+| AC-XX | TC-01 | test | unit | Yes | task-01 | [×] planned |
+| AC-YY | TC-02 | demonstration | e2e | No: {Reason reasonable automation is unavailable} | task-02 | [×] planned |
+| AC-YY | TC-03 | test | integration | Yes | verification-only: final regression gate | [×] planned |
 
-硬校验：
+Hard checks:
 
-- `TEST_AC = SPEC_AC`，覆盖率为 NN / NN = 100%。
-- 所有 TC 引用的 AC 均存在，无越界引用。
-- 每个行为 AC 至少有一个自动化 TC；例外项均记录替代验证和理由。
-- 错误、禁止行为和异常路径 AC 均有负向 TC。
-- 每个需要新增/修改测试或实现的 TC 均关联 task；`verification-only` 仅用于复用既有证据或最终门禁。
-- 每个具体测试工件均声明 `new` / `existing` 来源及 `modify` / `read-only` 访问；`none` 不带路径和来源。
-- 每个 `new` 测试源码均声明生产源码，并满足最近项目根下 `src/<relative-path>` → 同级 `test/<relative-path>` 的目录镜像。
+- `TEST_AC = SPEC_AC`, with coverage NN / NN = 100%.
+- Every AC referenced by a TC exists; no out-of-scope references.
+- Every behavior AC has at least one automated TC; exceptions record alternate verification and a reason.
+- Error, forbidden-behavior and exception-path AC have negative TC.
+- Every TC requiring new/modified tests or implementation maps to a task; `verification-only` is limited to existing evidence or the final gate.
+- Every concrete test artifact declares origin `new` / `existing` and access `modify` / `read-only`; `none` has neither path nor origin.
+- Every `new` test source declares its production source and mirrors `src/<relative-path>` into sibling `test/<relative-path>` under the nearest project root.
 
-## 3. 测试用例
+## 3. Test cases
 
-### TC-01：{可观察行为标题} ↔ AC-XX
+### TC-01: {Observable behavior title} ↔ AC-XX
 
-- **前置条件 / Given**：{状态、数据、依赖}
-- **动作 / When**：{触发动作}
-- **预期 / Then**：{可判定的输出、状态或副作用}
-- **反向、边界或异常变体**：{输入边界、失败路径、不利条件}
-- **验证方法**：test | analysis | inspection | demonstration
-- **测试层级**：unit | component | contract | integration | e2e
-- **自动化目标**：`test/a/c/Foo.test.ts`
-- **TDD 模式**：new-behavior | regression | characterization | reuse-existing | exempt
-- **RED / BASELINE 判据**：{预期失败原因，或特征化/复用测试的基线通过条件}
+- **Preconditions / Given**: {State, data and dependencies}
+- **Action / When**: {Triggering action}
+- **Expected result / Then**: {Decidable output, state or side effect}
+- **Negative, boundary or exception variants**: {Input boundaries, failure paths and adverse conditions}
+- **Verification method**: test | analysis | inspection | demonstration
+- **Test level**: unit | component | contract | integration | e2e
+- **Automation target**: `test/a/c/Foo.test.ts`
+- **TDD mode**: new-behavior | regression | characterization | reuse-existing | exempt
+- **RED / BASELINE criteria**: {Expected failure reason, or baseline pass criteria for characterization/reused tests}
 
-### TC-02：{下一个行为标题} ↔ AC-YY
+### TC-02: {Next behavior title} ↔ AC-YY
 
-{按相同结构填写。}
+{Use the same structure.}
 
-## 4. 测试实现方案
+## 4. Test implementation strategy
 
-### 4.1 测试文件与接缝
+### 4.1 Test files and seams
 
-新增测试源码的路径派生规则：以拥有生产 `src/` 的最近项目根为基准，`src/` 与 `test/` 同级；去掉 `src/` 前缀后原样镜像目录。目录示例：`src/a/c` → `test/a/c`。文件示例：`src/a/c/Foo.ts` → `test/a/c/Foo.test.ts`，其中 `Foo.test.ts` 仅为 runner 命名示例，实际后缀服从项目约定。
+Derive each new test-source path from the nearest project root owning the production `src/`. `src/` and `test/` are siblings; preserve the directories after the `src/` prefix. Directory example: `src/a/c` → `test/a/c`. File example: `src/a/c/Foo.ts` → `test/a/c/Foo.test.ts`. `Foo.test.ts` illustrates runner naming; the actual suffix follows project conventions.
 
-| TC | 生产源码 / 映射理由 | 测试工件 | 来源 | 动作/访问 | 被测接口/接缝 | 隔离方式 |
+| TC | Production source / mapping reason | Test artifact | Origin | Action/access | Interface/seam under test | Isolation |
 | --- | --- | --- | --- | --- | --- | --- |
 | TC-01 | `src/a/c/Foo.ts` | `test/a/c/Foo.test.ts` | new | modify | `{public contract}` | fake / stub / real dependency |
 | TC-03 | `src/a/c/Bar.ts` | `test/a/c/Bar.spec.ts` | existing | read-only | `{existing contract}` | real dependency |
-| TC-01 | shared-support：{无单一源码映射的理由} | `test/fixtures/sample.json` | new | modify | `{shared fixture/helper}` | n/a |
+| TC-01 | shared-support: {Reason there is no single production-source mapping} | `test/fixtures/sample.json` | new | modify | `{shared fixture/helper}` | n/a |
 
-路径边界：`new` 测试源码不得落在 `tests/`、`src/**/__tests__/` 或源码旁；shared fixture/helper 虽可不一对一镜像，也必须位于同一项目根的 `test/` 下。历史 `existing` 测试保留真实路径，不因本模板自动迁移。coverage、截图、报告等运行产物不属于此表的测试源码路径契约。
+Path boundaries: `new` test sources must not live in `tests/`, `src/**/__tests__/` or beside source files. Shared fixtures/helpers may lack a one-to-one source mapping but still belong under the same project root's `test/`. Historical `existing` tests retain their actual paths; this template does not migrate them. Runtime coverage, screenshots and reports are outside this test-source path contract.
 
-### 4.2 数据、环境与依赖
+### 4.2 Data, environment and dependencies
 
-- **Fixture / 测试数据**：{来源、构造与清理}
-- **环境**：{运行时、服务、数据库、浏览器或设备}
-- **依赖隔离**：{mock/fake 的范围及不应 mock 的公共契约}
-- **确定性控制**：{时间、随机数、并发、网络等}
+- **Fixtures / test data**: {Sources, construction and cleanup}
+- **Environment**: {Runtime, services, databases, browsers or devices}
+- **Dependency isolation**: {Mock/fake boundaries and public contracts that should remain real}
+- **Determinism controls**: {Time, randomness, concurrency, network and related inputs}
 
-## 5. TDD 执行契约（命令真相源）
+## 5. TDD execution contract (command source of truth)
 
-> plan.md 只引用本表行；不得复制并维护另一套命令。
+> plan.md references rows in this table; do not maintain another command set.
 
-| Task / 用途 | TC | 模式 | 测试工件访问 | RED / BASELINE 命令 | 预期原因 | TARGET / 替代验证命令 |
+| Task / purpose | TC | Mode | Test-artifact access | RED / BASELINE command | Expected reason | TARGET / alternate verification command |
 | --- | --- | --- | --- | --- | --- | --- |
-| task-01 | TC-01 | new-behavior | `test/a/c/Foo.test.ts` (new, modify) | `{exact command}` | {只因行为尚未实现而失败} | `{exact command}` |
-| task-02 | TC-02 | exempt | none | 不适用：{原因} | {替代证明前提} | `{exact inspection/demonstration steps}` |
-| verification-only | TC-03 | reuse-existing | `test/a/c/Bar.spec.ts` (existing, read-only) | `{exact baseline command}` | {既有覆盖基线} | `{exact final-gate command}` |
+| task-01 | TC-01 | new-behavior | `test/a/c/Foo.test.ts` (new, modify) | `{exact command}` | {Fails only because the behavior is not implemented} | `{exact command}` |
+| task-02 | TC-02 | exempt | none | n/a: {Reason} | {Alternate-proof preconditions} | `{exact inspection/demonstration steps}` |
+| verification-only | TC-03 | reuse-existing | `test/a/c/Bar.spec.ts` (existing, read-only) | `{exact baseline command}` | {Baseline for existing coverage} | `{exact final-gate command}` |
 
-状态固定为 `[×] planned`、`[R] red-confirmed`、`[B] baseline-green`、`[G] targeted-green`、`[V] alternate-verified`、`[√] final-passed`、`[!] failed`、`[↷] waived`。
+States are fixed: `[×] planned`, `[R] red-confirmed`, `[B] baseline-green`, `[G] targeted-green`, `[V] alternate-verified`, `[√] final-passed`, `[!] failed`, `[↷] waived`.
 
 ```mermaid
 stateDiagram-v2
@@ -107,41 +107,41 @@ stateDiagram-v2
   waived_008 --> [*]
 ```
 
-### 5.1 Epic 根契约变体（仅 master test.md）
+### 5.1 Epic root contract variant (master test.md only)
 
-Epic 根目录没有 plan.md，不创建虚假 task。每个 master TC 使用以下二选一处置：
+The epic root has no plan.md; do not invent tasks. Each master TC uses one of these dispositions:
 
-| Master TC | 处置 | 子 feature 证据或跨 feature 命令 | 状态 |
+| Master TC | Disposition | Sub-feature evidence or cross-feature command | Status |
 | --- | --- | --- | --- |
 | TC-01 | delegated: `<sub-feature>/TC-02` | `.fibo/docs/specs/<epic>/<sub-feature>/test.md#TC-02` | [×] planned |
 | TC-02 | epic-verification-only | `{exact integration/E2E command}` | [×] planned |
 
-## 6. 最终门禁
+## 6. Final gates
 
-| 顺序 | 门禁 | 命令 / 引用 | 通过条件 | 必需性 |
+| Order | Gate | Command / reference | Pass criteria | Requirement |
 | --- | --- | --- | --- | --- |
-| 1 | Targeted tests | 复用 §5 所有相关 TC 的 TARGET 命令（不复制） | 本轮 TC 全部通过 | 必需 |
-| 2 | Feature/module regression | `{exact command}` | 无新增失败 | 必需 |
-| 3 | Lint / typecheck / build | `{exact command}` | 命令退出码为 0 | 按变更类型 |
-| 4 | Integration / E2E / security / performance | `{exact command}` | {AC 量化阈值} | 按风险/AC |
+| 1 | Targeted tests | Reuse TARGET commands for all relevant TC in §5 without copying | All TC for this change pass | Required |
+| 2 | Feature/module regression | `{exact command}` | No new failures | Required |
+| 3 | Lint / typecheck / build | `{exact command}` | Command exits with code 0 | By change type |
+| 4 | Integration / E2E / security / performance | `{exact command}` | {Quantified AC threshold} | By risk/AC |
 
-## 7. 最新验证证据
+## 7. Latest verification evidence
 
-| 时间 | 门禁/TC | 命令 | 环境或 revision | 结果 | 摘要 |
+| Time | Gate/TC | Command | Environment or revision | Result | Summary |
 | --- | --- | --- | --- | --- | --- |
-| {YYYY-MM-DD HH:mm} | TC-01 | `{exact command or documented steps}` | `{commit；无 git 时写工作树/环境快照；人工演示写观察者}` | PASS / FAIL | {简明结果，不粘贴完整日志} |
+| {YYYY-MM-DD HH:mm} | TC-01 | `{exact command or documented steps}` | `{Commit; without Git, a working-tree/environment snapshot; for manual demonstration, identify the observer}` | PASS / FAIL | {Concise result without full logs} |
 
-**最终状态**：PLANNED | EXECUTING | PASS | FAIL | WAIVED
+**Final status**: PLANNED | EXECUTING | PASS | FAIL | WAIVED
 
-> 影响 oracle、命令或实现的变更会使旧 PASS 失效；验证新 revision 前先把相关 TC 退回待验证，不得沿用旧证据。
+> Changes affecting the oracle, commands or implementation invalidate old PASS. Return affected TC to pending verification before verifying a new revision; do not reuse stale evidence.
 
-## 8. 失败、flaky 与 waiver
+## 8. Failures, flakiness and waivers
 
-| 项目 | 类型 | 原因 | 影响 | 处理/批准 |
+| Item | Type | Reason | Impact | Handling/approval |
 | --- | --- | --- | --- | --- |
-| {TC 或门禁} | failure / flaky / waiver | {事实} | {未证明的行为或风险} | {修复动作，或用户明确批准语句} |
+| {TC or gate} | failure / flaky / waiver | {Facts} | {Unproven behavior or risk} | {Repair action or explicit user approval statement} |
 
-## 9. 相关文档
+## 9. Related documents
 
 <div style="display: flex; align-items: flex-end;">
     <span style="background-color: var(--tag-text-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-text-border); color: var(--tag-text-fg); font-size: 14px; font-weight: 500;">
@@ -176,10 +176,10 @@ Epic 根目录没有 plan.md，不创建虚假 task。每个 master TC 使用以
 </div>
 
 ---
-name: {功能显示名称}测试与验证契约
+name: {Feature display name} test and verification contract
 
 update-time: {YYYY-MM-DD HH:mm}
 
-description: {一句话说明本测试契约覆盖的 AC、风险、TDD 模式和最终门禁}
+description: {One sentence describing the AC, risks, TDD modes and final gates covered by this test contract}
 
 ---

@@ -1,7 +1,7 @@
 # library storage conventions (references / favorites)
 
 > This file describes the **directory layout, `index.json` usage, data formats, and the two semantics Mirror/Content** of the `.fibo/library/` library, for the AI to understand before touching this storage (or explaining how it is used).
-> The source of truth is the code: `backend/src/info/info.service.ts`, `backend/src/utils/info/info-manager.ts`, `backend/src/info/info.dto.ts`, `backend/src/utils/workspace-path-resolver.ts`. When this file disagrees with the code, the code wins.
+> Sections 2–6 provide the bundled storage contract. For implementation work, verify storage behavior against code and configuration discovered in the current target workspace.
 
 ## 1. What library is
 
@@ -12,7 +12,7 @@
   - `library/references/` — the **reference library**, storing concept graphs (ConceptGraph).
   - `library/favorites/` — the **favorites**, storing documents (Document).
 
-The path constants are uniformly derived by `WorkspacePathResolver.getReferencesDir / getFavoritesDir`; **reassembling paths inside a service is strictly forbidden**.
+Derive the reference and favorites directories through one workspace-root path resolver; **reassembling these paths independently inside services is strictly forbidden**.
 
 ## 2. Directory layout
 
@@ -30,14 +30,14 @@ The path constants are uniformly derived by `WorkspacePathResolver.getReferences
 
 ## 3. The two semantics: Mirror (pointer) vs Content (copy)
 
-Each index item has a `type` field (`ItemType`, defined in `info.dto.ts`: `'Mirror' | 'Content'`) that decides where the data is stored and read from:
+Each index item has a `type` field with the value `'Mirror'` or `'Content'` that decides where the data is stored and read from:
 
 | Dimension | Mirror (internal source / pointer) | Content (external source / copy) |
 | --- | --- | --- |
 | Trigger | The curated object already has a mirror backing file in `analysis/` | AI-generated on the fly / manually created, no backing file |
 | Lands a file in `content/` | **No**, only stores a pointer in the index | **Yes**, writes the whole content as a copy file |
 | `position` form | `.fibo/`-relative mirror path, e.g. `analysis/a/b/c.py.info.md` (concept graph carries `:seq`) | `.fibo/`-relative copy path, e.g. `library/references/content/<id>.mermaid.json` |
-| Read exit | `InfoManager.findDocument / findGraph` goes back to the `analysis/` mirror to fetch | Reads the copy file under `content/` directly |
+| Read exit | Resolves the pointer against the `analysis/` mirror to fetch the document or graph | Reads the copy file under `content/` directly |
 | storageKind | Read always stamped `mirror` | Read/return always stamped `content-copy` |
 
 ```mermaid
@@ -51,15 +51,15 @@ flowchart TD
 
 ## 4. `index.json` usage (lifecycle)
 
-`index.json` is a **JSON array**, each element is an index item. All reads and writes go through `InfoService`; do not hand-edit the file.
+`index.json` is a **JSON array**, each element is an index item. All reads and writes go through the target project's storage service; do not hand-edit the file.
 
 - **Read (`getAllReferences` / `getAllFavorites`)**: lazy creation — when the file does not exist, auto `mkdir -p` and write an empty array `[]` then return; after reading, sort by `timestamp` descending (newest first).
 - **Add (`addReference` / `addFavorite`)**: generate a UUID; split into Mirror/Content by whether content is carried (see §3); Content writes the copy file first then pushes; finally rewrites the whole index.json. The Content branch returns `storageKind: 'content-copy'`.
-- **Delete (`deleteReference` / `deleteFavorite`)**: remove from the array by `id`; if Content, use `WorkspacePathResolver.resolveFiboRelative(workspaceRoot, position)` to locate and `unlink` the copy file.
+- **Delete (`deleteReference` / `deleteFavorite`)**: remove from the array by `id`; if Content, resolve the `.fibo/`-relative `position` within the target workspace to locate and `unlink` the copy file.
 - **Update (`updateReferenceContent` / `updateFavoriteContent`)**: **only the Content type** can have its content changed, rewrite the copy file, optionally change `name`; Mirror content must go through the mirror-directory update interface.
-- **Detail (`getReferenceDetail` / `getFavoriteDetail`)**: Content reads the copy file; Mirror goes back to the `analysis/` mirror via `InfoManager` to fetch.
+- **Detail (`getReferenceDetail` / `getFavoriteDetail`)**: Content reads the copy file; Mirror resolves the stored pointer against the `analysis/` mirror to fetch.
 
-> Key invariant: the physical location of the copy file under `content/` = `resolveFiboRelative(position)`. So the `position` string (assembled in `addReference`/`addFavorite` with `upath.join('library','references'|'favorites','content',fileName)`) and the physical directory derived by `getReferencesDir/getFavoritesDir` **must always stay consistent**, otherwise you can write but not read.
+> Key invariant: resolving the stored `position` against `<workspaceRoot>/.fibo/` must identify the physical copy file under `content/`. The `position` written by `addReference`/`addFavorite` and the directory used for the actual write **must always stay consistent**, otherwise you can write but not read.
 
 ## 5. Data formats
 
@@ -77,7 +77,7 @@ flowchart TD
 
 ### 5.2 Reference-library copy `<mermaid_id>.mermaid.json`
 
-Follows `ConceptGraph` (`info.dto.ts`):
+Store the graph and navigation metadata in this JSON shape:
 
 ```json
 {
@@ -96,15 +96,15 @@ Plain document body (a Markdown string), no extra wrapping. On read (`getFavorit
 
 ## 6. Self-check points
 
-- When changing the library physical paths, `getReferencesDir/getFavoritesDir` and the `position` assembly string in `addReference/addFavorite` **must be changed together** (the §4 invariant).
+- When changing the library physical paths, the workspace-root directory resolver and the `position` assembly in `addReference/addFavorite` **must be changed together** (the §4 invariant).
 - position is always `.fibo/`-relative, **without the projectName prefix**; Content points to the copy, Mirror points to the `analysis/` mirror.
 - The favorites copy extension is `.document.md` (not `.info.md`).
 
 ---
 name: library storage conventions
 
-update-time: 2026-06-30 04:36
+update-time: 2026-11-17 15:24
 
-description: Describes the directory layout, the index.json read/write lifecycle, the two semantics Mirror pointer vs Content copy, and the data formats of .fibo/library/ (references reference library + favorites), for the AI to understand before touching this storage; the source of truth is info.service.ts / info-manager.ts / info.dto.ts / workspace-path-resolver.ts
+description: Bundled .fibo/library storage contract for directory layout, index lifecycle, Mirror pointers, Content copies and data formats
 
 ---

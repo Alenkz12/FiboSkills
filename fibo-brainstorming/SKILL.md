@@ -308,17 +308,17 @@ After preparing and reviewing the complete draft, write a short, plain-language 
 
 The summary must faithfully cover the draft's main capabilities, exclusions, and any constraints or failure behavior that materially affect the user's decision. Group related behavior instead of repeating every AC. Do not introduce promises absent from the draft or hide a material scope decision to save space. Keep the corresponding complete draft available so approval can be followed by writing it to disk.
 
-For a Chinese request, the confirmation can look like this (replace the example with the actual scope):
+Example confirmation (localize it to the user's language and replace the example with the actual scope):
 
 ```text
-本次做：
-- 支持把任务导出为 CSV，并选择要导出的日期范围。
-- 没有可导出任务时，提示用户，不生成空文件。
+What will be done:
+- Export tasks as CSV with a selectable date range.
+- Show a message when there are no tasks to export, without creating an empty file.
 
-本次不做：
-- 不支持 Excel 格式，也不做定时自动导出。
+What will not be done:
+- Excel output and scheduled automatic exports are outside this change.
 
-确认后，我会把对应的完整草案写入 spec，并继续规划、实现和验证。是否通过？
+After approval, I will write the corresponding complete draft to the spec and continue through planning, implementation and verification. Do you approve?
 ```
 
 If the user requests changes, update the full draft first, rerun self-review, and present an updated summary for approval. A request to see the full draft is not approval; show it followed by the same summary and keep the single approval pending.
@@ -385,7 +385,7 @@ Do not mix the stages of the two skills. The "sign-off" action completed by this
 ---
 name: Fibo brainstorming pre-stage skill
 
-update-time: 2026-10-26 09:43
+update-time: 2026-11-17 16:46
 
 description: Prepare a complete behavior spec, obtain approval through a concise scope summary, then persist it and chain planning, implementation, and verification
 

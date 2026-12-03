@@ -115,7 +115,7 @@ flowchart TD
             {
                 "id": "request_entry_001",
                 "name": "Request entry",
-                "path": "backend/src/agents/memory/memory.service.ts",
+                "path": "src/services/memory.service.ts",
                 "hint": "Build the model context and inject codebase info",
                 "isJumpable": true,
                 "position": { "startLine": 152, "endLine": 173 },
@@ -133,7 +133,7 @@ flowchart TD
             {
                 "id": "storage_update_003",
                 "name": "Storage update",
-                "path": "backend/src/agents/memory/memory.service.ts",
+                "path": "src/services/memory.service.ts",
                 "hint": "Update the codebase-info storage",
                 "isJumpable": true,
                 "position": { "startLine": 379, "endLine": 383 },
@@ -175,16 +175,16 @@ When creating a diagram, replace only its inner standalone link wrapper with the
 
 - `href="#TemporaryGraph/repo-flow:1?class=graph"`
 - `Graph: repo-flow:1`
-- Standalone text `Code: memory.service.ts` when the target is `backend/src/agents/memory/memory.service.ts` (missing the full path)
+- Standalone text `Code: memory.service.ts` when the target is `src/services/memory.service.ts` (missing the full path)
 - Compact text `Code: memory.service.ts` (compact labels omit prefixes)
 - Shortening `href` to `#memory.service.ts?class=code` merely because the compact label is `memory.service.ts`
-- `href="#backend/src/agents/memory/memory.service.ts"`
-- `href="#C:/Users/13909/Desktop/Fibo/backend/src/agents/memory/memory.service.ts?class=code"`
+- `href="#src/services/memory.service.ts"`
+- `href="#C:/example-project/src/services/memory.service.ts?class=code"`
 
 ---
 name: Report reference-tag prompt (tagRule)
 
-update-time: 2026-11-01 11:27
+update-time: 2026-11-17 15:24
 
 description: Report reference tags with shared standalone and compact code/document/graph presentation, report-file locators, and single-file or multi-file report archiving rules
 

@@ -125,7 +125,7 @@ Every Mermaid diagram created in the current article must have exactly one match
 - `seq` is the diagram's position among Mermaid blocks in this article, starting at `1` and increasing as `1, 2, 3...`. It restarts in each article. It is never a source line number, a node ID suffix, or a number copied from another article.
 - Use the source-file or directory path for those analysis objects. Do not use a child article's `.info.md` path as the graph owner. The repository-root exception is `info.md`; do not use `.`, a display name, or a guessed README path.
 - Do not include the physical `.fibo/analysis/` prefix or use `TemporaryGraph/...` for an analysis graph.
-- Give `mermaid_info.name` a meaningful, non-empty title. Display it after `Graph: ` in a standalone card, or by itself in a compact tag, such as `pi-agent-core 包的整体协作流程`. Do not substitute the title for the graph path or sequence in `href` or `div.id`.
+- Give `mermaid_info.name` a meaningful, non-empty title. Display it after `Graph: ` in a standalone card, or by itself in a compact tag, such as `Overall package collaboration`. Do not substitute the title for the graph path or sequence in `href` or `div.id`.
 
 ### Mermaid and metadata requirements
 
@@ -214,7 +214,7 @@ flowchart LR
 ---
 name: Analysis navigation Prompt
 
-update-time: 2026-10-23 15:07
+update-time: 2026-11-17 16:46
 
 description: Standalone and compact navigation tags with stable locators, readable graph titles, and Mermaid metadata.
 

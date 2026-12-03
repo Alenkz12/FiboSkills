@@ -104,18 +104,20 @@ Adding a language prompt alone does not add discovery or parser support. Check e
 
 When changing runtime envelopes or FileMeta, inspect producers and current consumers: publication, cache loading, symbol tools and frontend/search readers. Do not restore the retired complete-symbol Markdown renderer.
 
-Current implementation lookup:
+Use the bundled pipeline for extraction/publication boundaries (§2 and §4), the skeleton-description prompt for mapping, and the artifact tool for validation/publication. Navigation targets below are relative to the skill-suite repository root.
 
-<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-code-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-code-border); color: var(--tag-code-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#backend/src/analyse/analysis-runtime-artifact.ts?class=code" style="color: inherit; text-decoration: none;">Code: backend/src/analyse/analysis-runtime-artifact.ts</a></span></div>
+<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-text-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-text-border); color: var(--tag-text-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#fibo-code-analysis/references/pipeline.md?class=text" style="color: inherit; text-decoration: none;">Document: fibo-code-analysis/references/pipeline.md</a></span></div>
 
-<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-code-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-code-border); color: var(--tag-code-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#backend/src/utils/analysis/code-analysis-tool.ts?class=code" style="color: inherit; text-decoration: none;">Code: backend/src/utils/analysis/code-analysis-tool.ts</a></span></div>
+<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-text-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-text-border); color: var(--tag-text-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#fibo-code-analysis/references/prompts/structureDescription.prompt.md?class=text" style="color: inherit; text-decoration: none;">Document: fibo-code-analysis/references/prompts/structureDescription.prompt.md</a></span></div>
 
-<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-code-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-code-border); color: var(--tag-code-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#backend/src/types/filetype.dto.ts?class=code" style="color: inherit; text-decoration: none;">Code: backend/src/types/filetype.dto.ts</a></span></div>
+<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-code-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-code-border); color: var(--tag-code-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#fibo-code-analysis/scripts/analysis-artifacts.cjs?class=code" style="color: inherit; text-decoration: none;">Code: fibo-code-analysis/scripts/analysis-artifacts.cjs</a></span></div>
+
+Whole-file FileMeta extraction uses `prompts/codeAnalysis.prompt.md` and the language-specific prompts listed in `prompts/README.md`.
 
 ---
 name: Runtime structure artifacts and FileMeta
 
-update-time: 2026-10-23 15:31
+update-time: 2026-11-17 16:46
 
 description: Schema-v2 host envelopes, nested code facts and separate Tree-sitter description and whole-file AI extraction contracts.
 

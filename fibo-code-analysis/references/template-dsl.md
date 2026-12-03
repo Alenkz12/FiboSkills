@@ -100,16 +100,18 @@ Saving/resetting clears the affected reading-cache key; new units see effective 
 
 Direct edits to built-in files require backend restart or explicit cache invalidation. Updating the skill bundle does not update runtime defaults or user overrides.
 
-Current implementation lookup:
+Use the bundled inventory for available layouts, roles and extraction prompts, and the artifact tool for resource composition and observation recording. Navigation targets below are relative to the skill-suite repository root.
 
-<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-code-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-code-border); color: var(--tag-code-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#backend/src/analyse/analysis-template-catalog.ts?class=code" style="color: inherit; text-decoration: none;">Code: backend/src/analyse/analysis-template-catalog.ts</a></span></div>
+<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-text-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-text-border); color: var(--tag-text-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#fibo-code-analysis/references/prompts/README.md?class=text" style="color: inherit; text-decoration: none;">Document: fibo-code-analysis/references/prompts/README.md</a></span></div>
 
-<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-code-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-code-border); color: var(--tag-code-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#backend/src/analyse/analysis-readonly-toolbox.ts?class=code" style="color: inherit; text-decoration: none;">Code: backend/src/analyse/analysis-readonly-toolbox.ts</a></span></div>
+<div style="display: flex; align-items: flex-end;"><span style="background-color: var(--tag-code-bg); margin: 8px 0 8px 14px; padding: 6px 12px; border-radius: 4px; border-left: 4px solid var(--tag-code-border); color: var(--tag-code-fg); font-size: 14px; font-weight: 500;"><a target="_self" href="#fibo-code-analysis/scripts/analysis-artifacts.cjs?class=code" style="color: inherit; text-decoration: none;">Code: fibo-code-analysis/scripts/analysis-artifacts.cjs</a></span></div>
+
+Host timing and standalone command contracts are described in `pipeline.md`.
 
 ---
 name: Direct guide authoring and Template DSL
 
-update-time: 2026-10-23 15:29
+update-time: 2026-11-17 16:46
 
 description: Host-fixed layouts, evidence-based roles, finite Template interpretation and effective resources for direct Markdown guides.
 
