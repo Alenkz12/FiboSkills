@@ -31,7 +31,7 @@ flowchart LR
 
 ↔ AC-ZZ
 
-> 💡 A major decision (affecting multiple features / changing the core architecture) should get its own ADR; this section only summarizes and links to it.
+> Summarize each major architecture decision and link to its ADR. Before delivering an architecture document, run the architecture delivery check in `conventions/docs-system.md` §3.2, even if the task changes only documentation.
 
 ## 3. File list
 

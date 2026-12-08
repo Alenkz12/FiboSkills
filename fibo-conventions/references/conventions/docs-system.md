@@ -1,6 +1,6 @@
 # The `.fibo/docs/` document system
 
-> This file is part of the `fibo-conventions` skill. It must be obeyed when creating any file under `.fibo/docs/`, or when deciding "which category this document belongs to".
+> This file is part of the `fibo-conventions` skill. Use it when creating or classifying a file under `.fibo/docs/`, or updating an architecture document.
 >
 > **General principle**: all software-engineering development documents are **funneled uniformly** under `.fibo/docs/`; MD design docs are no longer scattered in the project root, `src/`, etc. (except project-level generic meta files like `README.md`, `CHANGELOG.md`).
 
@@ -161,6 +161,27 @@ flowchart TD
 
 **Recognition rule** (the skill judges "this is a big-feature splitting directory"): the directory has `test.md`, has no `plan.md`, and `design.md` contains `## Sub-feature splitting`; only when all are met is it handled as a big-feature split.
 
+### 3.2 Architecture delivery check
+
+Run this check before delivering a task that creates or updates a document under `.fibo/docs/architecture/`, including documentation-only work. A major architecture decision sets or changes a core system boundary or affects multiple features. Examples include the source of truth for stored data, deployment topology, shared service interfaces, and recovery guarantees.
+
+1. **Identify decisions in scope.** Check major decisions added, changed, or confirmed in the current task, plus any decisions the user asked to backfill. An editorial update needs no new ADR. Treat choices still under discussion as proposals.
+2. **Check ADR coverage.** For each confirmed decision, reuse the matching accepted ADR or mark a matching proposed ADR as accepted. If the record is missing, create it in `.fibo/docs/decisions/` from `references/adr.template.md` and record the rejected alternatives and reasons in `Why-not`. When a confirmed choice supersedes an accepted decision, record the new choice in a separate ADR and mark the prior ADR as `superseded by ADR-NNNN`. Preserve the prior decision and rationale.
+3. **Verify references.** Link the affected architecture section or decision index to the applicable ADR. Link each new ADR back to the architecture document from its Related section. Verify the targets using the document reference conventions in `markdown.md` §4.
+4. **Report the outcome.** List the ADRs created, accepted, reused, or superseded, or state that the change needed no ADR work. If scope prevents recording or linking an in-scope confirmed decision, identify the missing record or link and the reason.
+
+```mermaid
+flowchart TD
+  architecture_update_001["Create or update an architecture document"] --> major_decision_002{"Confirmed major decision in scope?"}
+  major_decision_002 -->|No| report_outcome_003["Report the delivery check outcome"]
+  major_decision_002 -->|Yes| existing_adr_004{"Matching ADR exists?"}
+  existing_adr_004 -->|Yes| reuse_record_005["Reuse the accepted ADR or accept the matching proposal"]
+  existing_adr_004 -->|No| create_record_006["Create the ADR"]
+  reuse_record_005 --> check_references_007["Mark superseded decisions and verify references"]
+  create_record_006 --> check_references_007
+  check_references_007 --> report_outcome_003
+```
+
 ---
 
 ## 4. Naming conventions
@@ -203,7 +224,7 @@ The templates already have built in:
 ---
 name: .fibo/docs/ document system conventions
 
-update-time: 2026-10-10 12:38
+update-time: 2026-12-08 15:51
 
 description: The .fibo/docs system with the spec/design/test/plan/diff quintet, typed truth sources, epic verification, and document lifecycle rules
 
