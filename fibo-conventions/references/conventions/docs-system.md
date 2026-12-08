@@ -161,9 +161,17 @@ flowchart TD
 
 **Recognition rule** (the skill judges "this is a big-feature splitting directory"): the directory has `test.md`, has no `plan.md`, and `design.md` contains `## Sub-feature splitting`; only when all are met is it handled as a big-feature split.
 
-### 3.2 Architecture delivery check
+### 3.2 Architecture authoring & delivery check
 
-Run this check before delivering a task that creates or updates a document under `.fibo/docs/architecture/`, including documentation-only work. A major architecture decision sets or changes a core system boundary or affects multiple features. Examples include the source of truth for stored data, deployment topology, shared service interfaces, and recovery guarantees.
+Follow these authoring boundaries and run the delivery check before completing a task that creates or updates a document under `.fibo/docs/architecture/`, including documentation-only work.
+
+**Authoring boundaries (narrative + progressive disclosure)**:
+- Use `references/architecture.template.md` rather than single-feature `references/design.template.md`. Stay at C4 Context/Container/Component level with a clear narrative thread and one-place explanations (do not repeat the same mechanism across separate constraint, option, exception, and verification tables).
+- Keep `architecture/*.md` focused on system boundaries, key trade-offs (with costs/prerequisites), building blocks, end-to-end core flows, and milestone phasing. Phrase target scope version-agnostically (e.g., current milestone / target phase / later evolution) instead of hardcoding a fixed version label like `V1`.
+- Route detail out to the right quadrant: full `Why-not` rationale → `.fibo/docs/decisions/`; per-feature AC, detailed API schemas, file lists, and test-case checklists → `.fibo/docs/specs/<feature>/`; deferred engineering tasks → `.fibo/docs/backlog/`.
+
+**Delivery check (ADR coverage & links)**:
+A major architecture decision sets or changes a core system boundary or affects multiple features. Examples include the source of truth for stored data, deployment topology, shared service interfaces, and recovery guarantees.
 
 1. **Identify decisions in scope.** Check major decisions added, changed, or confirmed in the current task, plus any decisions the user asked to backfill. An editorial update needs no new ADR. Treat choices still under discussion as proposals.
 2. **Check ADR coverage.** For each confirmed decision, reuse the matching accepted ADR or mark a matching proposed ADR as accepted. If the record is missing, create it in `.fibo/docs/decisions/` from `references/adr.template.md` and record the rejected alternatives and reasons in `Why-not`. When a confirmed choice supersedes an accepted decision, record the new choice in a separate ADR and mark the prior ADR as `superseded by ADR-NNNN`. Preserve the prior decision and rationale.
@@ -208,7 +216,8 @@ flowchart TD
 The template for each document type is maintained by the corresponding skill; when creating a document, **read the matching template or prompt reference first** before filling in content:
 
 - **Feature spec** → `references/spec.template.md`
-- **Design doc** (incl. architecture/ and specs/<feature>/design/) → `references/design.template.md`
+- **Global architecture** (`architecture/*.md`) → `references/architecture.template.md`
+- **Feature design doc** (`specs/<feature>/design.md` and `design/*.md`) → `references/design.template.md`
 - **Test & verification contract** → the `fibo-testing` resource `references/test.template.md`
 - **ADR** → `references/adr.template.md`
 - **Report** → no fixed template; organize the body freely per the user's needs, but you must read `references/tagRule.prompt.md` as the code / document / graph reference prompt
@@ -224,7 +233,7 @@ The templates already have built in:
 ---
 name: .fibo/docs/ document system conventions
 
-update-time: 2026-12-08 15:51
+update-time: 2026-12-08 16:28
 
 description: The .fibo/docs system with the spec/design/test/plan/diff quintet, typed truth sources, epic verification, and document lifecycle rules
 

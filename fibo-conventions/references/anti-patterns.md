@@ -139,6 +139,9 @@
 | AP-DS-18 | Writing §3 feasibility as `feasible` from memory, without reading code | Actually read the relevant code (can dispatch Explore) before giving a conclusion and leaving a code anchor | The feasibility assessment must be code-backed | docs-system.md §3 |
 | AP-DS-19 | A feature has spec/design/plan/diff but no test.md, or test.md cannot trace every AC to TC | Generate test.md through `fibo-testing` Shape and require 100% AC↔TC coverage before implementation | Verification is a first-class feature contract | docs-system.md §2 / §3 |
 | AP-DS-20 | plan.md copies a second RED/GREEN command set, or lists a reused read-only test as writable merely for traceability | Keep canonical commands in test.md §5; declare test artifacts `modify` / `read-only` / `none`, and put only modified artifacts in involved-files | Prevent command drift and accidental test mutation | fibo-testing / fibo-writing-plan |
+| AP-DS-21 | Writing `architecture/*.md` as a numbered requirements matrix, detailed API parameter sheet, 20+ row test checklist, or long task backlog | Keep `architecture/*.md` focused on system context, boundaries/trade-offs, building blocks, and core flows; route AC/API/tests to `specs/<feature>/`, `Why-not` to `decisions/`, and tasks to `backlog/` | Architecture docs follow progressive disclosure instead of acting as a spec/task dump | docs-system.md §3.2 |
+| AP-DS-22 | Scattering the same mechanism across a constraints table, options table, prose, exception matrix, and verification table in `architecture/*.md` | Explain each core flow and its failure/recovery boundaries once in its own section with a Mermaid diagram; keep tables as compact lookup aids | Avoid cross-section fragmentation and defensive repetition | docs-system.md §3.2 |
+| AP-DS-23 | Using single-feature `design.template.md` for `.fibo/docs/architecture/`, or hardcoding a fixed release label like `V1` in reusable architecture rules/templates | Use `references/architecture.template.md` and phrase scope version-agnostically (current milestone / target phase / later evolution) | Architecture docs evolve across milestones and do not require per-feature `↔ AC-NN` file lists | docs-system.md §3.2 / §5 |
 
 ---
 
@@ -153,7 +156,7 @@
 ---
 name: Collaboration Conventions Anti-Pattern Gallery (anti-patterns)
 
-update-time: 2026-11-01 11:27
+update-time: 2026-12-08 16:28
 
 description: Anti-patterns for src→test placement, typed truth, the five feature artifacts, test evidence, diff maintenance, and docs lifecycle
 

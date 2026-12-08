@@ -1,9 +1,7 @@
 # {module/feature name} design doc
 
 > **Purpose**: describe "how to do it" — goals, key decisions, file list, interface contracts, testability, and interaction with existing modules. It is the HOW layer between spec.md's WHAT/WHY and test.md's HOW TO PROVE.
-> **Location**:
-> - Single-feature internal design → `.fibo/docs/specs/<feature>/design.md` (or `design/<topic>.md` when complex)
-> - Cross-feature global design → `.fibo/docs/architecture/<topic>.md`
+> **Location**: `.fibo/docs/specs/<feature>/design.md` (or `design/<topic>.md` when complex). For cross-feature global architecture under `.fibo/docs/architecture/`, use `references/architecture.template.md`.
 >
 > **Mandatory constraint**: in Section 2 "Key design decisions", **each decision** must be tagged at the end with `↔ AC-NN` (one or more, corresponding to the AC number in spec.md), realizing bidirectional design ↔ AC traceability. A decision paragraph with no AC attached is not allowed to be written.
 
@@ -31,7 +29,7 @@ flowchart LR
 
 ↔ AC-ZZ
 
-> Summarize each major architecture decision and link to its ADR. Before delivering an architecture document, run the architecture delivery check in `conventions/docs-system.md` §3.2, even if the task changes only documentation.
+> Summarize each major design decision and link to its ADR if one applies. If this feature design alters cross-feature boundaries, update the related `.fibo/docs/architecture/` document and run the check in `conventions/docs-system.md` §3.2.
 
 ## 3. File list
 
