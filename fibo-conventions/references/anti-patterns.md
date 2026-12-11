@@ -100,9 +100,9 @@
 
 | ID | Wrong | Right | One-line reason | Source |
 | --- | --- | --- | --- | --- |
-| AP-CS-01 | The user did not say commit / sync, the AI triggers the flow on its own | Wait for the user's explicit request | Do not decide the commit timing for the user | commit-sync.md §1 |
-| AP-CS-02 | Guessing the working-tree state from conversation history | Actually run `git status` / `git diff` each time | Operating git from memory is forbidden | commit-sync.md §4 |
-| AP-CS-03 | `git add -A` / `git add .` | `git add <file1> <file2> ...` listed explicitly | Prevent accidentally committing sensitive / large files | commit-sync.md §4 |
+| AP-CS-01 | Auto-committing with `autocommit:false` or treating an explicit sync request as permission to commit | Use `autocommit:true` after completed development or get explicit authorization for the task commit | Respect the configured commit decision | commit-sync.md §1 |
+| AP-CS-02 | Guessing the working-tree state from conversation history | Review the current Git status and actual task diffs, or use the sync helper for batch doc sync | Commit scope and sync baselines come from Git | commit-sync.md §1.2, §4 |
+| AP-CS-03 | Whole-tree staging or a commit that includes unrelated staged changes | Select the current task's exact paths or isolated hunks | Preserve unrelated changes and staging | commit-sync.md §1.2 |
 | AP-CS-04 | On a sync-only trigger, acting directly without warning about uncommitted changes | Warn first and wait for the user's reply | sync-only must warn | commit-sync.md §2 |
 | AP-CS-05 | Quietly modifying MD but producing no sync report | Must output a report after modifying | If you modified, you must report | commit-sync.md §8 |
 | AP-CS-06 | Skipping the `.fibo/index.json` update | Update hash + time on every sync | index.json must advance | commit-sync.md §8 |
@@ -142,6 +142,8 @@
 | AP-DS-21 | Writing `architecture/*.md` as a numbered requirements matrix, detailed API parameter sheet, 20+ row test checklist, or long task backlog | Keep `architecture/*.md` focused on system context, boundaries/trade-offs, building blocks, and core flows; route AC/API/tests to `specs/<feature>/`, `Why-not` to `decisions/`, and tasks to `backlog/` | Architecture docs follow progressive disclosure instead of acting as a spec/task dump | docs-system.md §3.2 |
 | AP-DS-22 | Scattering the same mechanism across a constraints table, options table, prose, exception matrix, and verification table in `architecture/*.md` | Explain each core flow and its failure/recovery boundaries once in its own section with a Mermaid diagram; keep tables as compact lookup aids | Avoid cross-section fragmentation and defensive repetition | docs-system.md §3.2 |
 | AP-DS-23 | Using single-feature `design.template.md` for `.fibo/docs/architecture/`, or hardcoding a fixed release label like `V1` in reusable architecture rules/templates | Use `references/architecture.template.md` and phrase scope version-agnostically (current milestone / target phase / later evolution) | Architecture docs evolve across milestones and do not require per-feature `↔ AC-NN` file lists | docs-system.md §3.2 / §5 |
+| AP-DS-24 | Presenting a project-wide system contract as an Epic or as a list of architecture decisions | Record the system's purpose, scope, and commitments in `requirements/{system}.md` and cite the relevant IDs from architecture and feature specs | The system contract spans features and milestones | docs-system.md §3.3 |
+| AP-DS-25 | A commitment such as "the service is reliable" with no scenario or pass criterion | Specify the triggering condition, required response, and how to verify it | A reviewer can tell whether the system meets the commitment | docs-system.md §3.3 |
 
 ---
 
@@ -156,7 +158,7 @@
 ---
 name: Collaboration Conventions Anti-Pattern Gallery (anti-patterns)
 
-update-time: 2026-12-08 16:28
+update-time: 2026-12-11 11:42
 
 description: Anti-patterns for src→test placement, typed truth, the five feature artifacts, test evidence, diff maintenance, and docs lifecycle
 

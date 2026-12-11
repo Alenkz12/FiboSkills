@@ -12,6 +12,8 @@ description: Use this BEFORE any change that alters externally-visible behavior,
 
 ## When to use (3-tier trigger)
 
+For a project-level system requirements document or review, use `../fibo-conventions/references/conventions/docs-system.md` §3.3. Apply the flow below when specifying a feature or Epic behavior change. If the change touches a documented system requirement, read it when drafting AC and cite its ID in the feature or Epic spec.
+
 ```mermaid
 flowchart TD
   change_request_001["User raises a change request"] --> change_type_002{"What is being changed?"}
@@ -127,7 +129,7 @@ flowchart TD
   sub_chain_005 --> status_006["Write back the large-feature design.md status table"]
   status_006 -->|More sub-features remain| sub_brainstorm_003
   status_006 -->|All sub-features verified PASS| epic_verify_007["Run epic test.md cross-feature gates"]
-  epic_verify_007 -->|PASS| done_008["Prompt the user to trigger commit-sync"]
+  epic_verify_007 -->|PASS| done_008["Apply the development commit rules for the epic"]
   epic_verify_007 -->|FAIL| repair_route_009["Locate affected sub-feature<br/>return to planning/execution"]
   repair_route_009 -->|After affected pipeline resolves| epic_verify_007
   epic_verify_007 -->|Explicit WAIVED| waived_epic_010["Record incomplete epic outcome<br/>do not claim completion"]
@@ -142,6 +144,7 @@ flowchart TD
 - The sub-feature directory **must be nested** inside `specs/<epic>/`; flattening it into the `specs/` root is forbidden
 - Advance only one sub-feature at a time (serially); do not open multiple sub-spec drafts in parallel
 - Mark a sub-feature `[√]` only after its own Verify PASS. After every sub-feature is `[√]`, run the epic test.md cross-feature gates; only epic PASS completes the large feature. A skip/waiver remains explicitly incomplete.
+- After epic PASS, follow [the development commit rules](../fibo-conventions/references/conventions/commit-sync.md#11-decide-at-development-wrap-up) once for the epic.
 
 ---
 
@@ -337,7 +340,7 @@ After sign-off passes, **auto-chain execution** (no need to ask the user again, 
 2. Actually create / update `spec.md` under `.fibo/docs/specs/<feature-slug>/` using the complete draft corresponding to the approved summary, not the summary alone. Set the meta-info block `update-time` to the current system time (for the command, see `fibo-conventions` §"getting system time cross-OS"). Do not add behavior, exclusions, or constraints beyond the approved scope; if a material change is needed, revise the draft and obtain approval of its updated summary first
 3. **Immediately invoke the `fibo-writing-plan` skill**: read the just-written spec.md → run `fibo-testing` Shape-A → draft a testable design → run Shape-B → produce design.md + test.md + plan.md
 4. **Immediately after the three planning artifacts are written, invoke the `fibo-executing-plan` skill**: implement task by task with the TDD mode declared in test.md / plan.md, then invoke `fibo-testing` Verify for the final gate
-5. When execution wraps up, output "implementation complete" only if every task is `[√]` and the final test state is PASS; if any task is `[↷]` or verification is WAIVED, report that execution finished with skips / waiver and list the incomplete impact. Then prompt the user to actively trigger commit-sync (commit-sync is still user-triggered, not run automatically)
+5. Let `fibo-executing-plan` finish diff recording and hand completed work to the development commit rules. Report "implementation complete" only when every task is `[√]` and final verification is PASS. For skips or a waiver, report the impact and incomplete outcome.
 
 > **Do not stop between stages to ask "should we proceed to the next step"** — the user's single sign-off at Step 6 = authorization to run the full spec → design/test/plan → TDD implementation → verification chain. Only stop in the following cases:
 > - `fibo-writing-plan` hard self-review fails (AC/TC/task coverage incomplete, out of bounds, or a prod-code task lacks a valid test contract)
@@ -372,7 +375,8 @@ flowchart LR
   brainstorm_002 -->|Scope summary approved| write_spec_003["Write corresponding full spec.md to disk"]
   write_spec_003 -->|Auto| write_plan_004["fibo-writing-plan + fibo-testing Shape<br/>produce design.md + test.md + plan.md"]
   write_plan_004 -->|Auto| execute_plan_005["fibo-executing-plan<br/>TDD task loop + final verification"]
-  execute_plan_005 -->|"Tasks and Verify resolved"| commit_prompt_006["Report PASS, skips, or waiver accurately<br/>prompt user to trigger commit-sync"]
+  execute_plan_005 -->|Development complete| wrap_up_006["fibo-conventions<br/>review diff and apply development commit rules"]
+  execute_plan_005 -->|Skips or waiver| report_incomplete_007["Report the incomplete outcome and impact"]
 ```
 
 **Division of labor**:
@@ -385,7 +389,7 @@ Do not mix the stages of the two skills. The "sign-off" action completed by this
 ---
 name: Fibo brainstorming pre-stage skill
 
-update-time: 2026-11-17 16:46
+update-time: 2026-12-11 11:42
 
 description: Prepare a complete behavior spec, obtain approval through a concise scope summary, then persist it and chain planning, implementation, and verification
 

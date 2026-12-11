@@ -5,7 +5,9 @@
 
 ## 0. Unified structure of MD artifacts
 
-Whenever you generate or update a `.md` file — whether spec / design / test / plan / diff / report / ADR, or Markdown generated from `.info.md` / `.document.md` / `*.template.md` — the end must carry the unified meta-info block:
+The skill's plain-text `config.md` follows the one-setting-per-line format in `commit-sync.md` §1.1.
+
+Whenever you generate or update a Markdown document, add the unified meta-info block at the end. This applies to specs, designs, tests, plans, diffs, reports, ADRs, and Markdown generated from `.info.md`, `.document.md`, or `*.template.md`.
 
 ```
 ---
@@ -420,7 +422,7 @@ flowchart LR
 ---
 name: Markdown Document Writing Conventions
 
-update-time: 2026-11-01 11:27
+update-time: 2026-12-11 11:44
 
 description: Markdown rules for language, meta-info, Mermaid, complete navigation targets, standalone and compact tags, and typed implementation-anchor authority
 

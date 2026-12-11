@@ -204,9 +204,13 @@ Flaky reruns do not count as PASS until the cause is resolved or explicitly waiv
 
 ---
 
-## Step 5: All-done report
+## Step 5: Development wrap-up
 
-Report the outcome only after Step 4 resolves. Use `Implementation complete ✓` only when every task is `[√]` and final verification is PASS. If a task is skipped, use `Plan execution finished with skips ⚠`; if verification is waived, use `Plan execution finished with verification waiver ⚠`. Both warn that the implementation is not fully proven.
+After final verification passes or the user explicitly waives it, invoke `fibo-recording-diff` to generate or refresh `.fibo/docs/specs/<feature>/diff.md` from the real diff. Finish the applicable reverse sync under `fibo-conventions`.
+
+Report the outcome only after Step 4 resolves. Use `Implementation complete ✓` only when every task is `[√]` and final verification is PASS. If a task is skipped, use `Plan execution finished with skips ⚠`. If verification is waived, use `Plan execution finished with verification waiver ⚠`.
+
+For a completed standalone feature, follow [the development commit rules](../fibo-conventions/references/conventions/commit-sync.md#11-decide-at-development-wrap-up). When delivering a sub-feature as part of an epic, return control to the epic for its commit decision after epic verification.
 
 ```
 <outcome line selected by the rule above>
@@ -214,11 +218,7 @@ Report the outcome only after Step 4 resolves. Use `Implementation complete ✓`
 - Task count: N (<done count> [√], <skipped count> [↷])
 - Skipped tasks: <task IDs and impact, or none>
 - Final verification: PASS / WAIVED (include waiver impact when applicable)
-
-Next steps:
-- Invoke fibo-recording-diff only now to generate .fibo/docs/specs/<feature>/diff.md, explaining hunk by hunk why this implementation is designed this way
-- After diff.md is recorded, you may invoke commit-sync on the project to trigger reverse sync (per fibo-conventions/references/conventions/commit-sync.md)
-- Or continue with the next feature
+- Diff record: <path to diff.md>
 ```
 
 
@@ -255,18 +255,19 @@ flowchart LR
   writing_plan_001["fibo-writing-plan + testing Shape<br/>produce design.md + test.md + plan.md"] --> executing_plan_002["This skill<br/>execute declared TDD modes"]
   executing_plan_002 --> final_verify_003["fibo-testing Verify<br/>PASS or explicit WAIVED"]
   final_verify_003 --> recording_diff_004["fibo-recording-diff<br/>produce diff.md"]
-  recording_diff_004 --> convention_sync_005["fibo-conventions commit-sync<br/>five-artifact reverse sync"]
+  recording_diff_004 --> convention_sync_005["fibo-conventions<br/>five-artifact reverse sync"]
+  convention_sync_005 -->|Development complete| commit_handoff_006["Hand off to the development commit rules"]
 ```
 
 - **fibo-writing-plan**: the upstream of this skill; this skill consumes test.md + plan.md
 - **fibo-testing**: supplies per-task TDD contracts and owns non-repairing final verification plus the evidence update
 - **fibo-recording-diff**: invoked only after final PASS or explicit WAIVED evidence, to record the design-logic explanation of the real hunks
-- **fibo-conventions**: after diff.md is recorded, the user may trigger its commit-sync flow
+- **fibo-conventions** owns reverse sync and the commit decision at development wrap-up.
 
 ---
 name: Fibo executing-plan skill
 
-update-time: 2026-10-10 14:18
+update-time: 2026-12-11 11:44
 
 description: Execute AC↔TC tasks with mirrored src→test paths, trustworthy RED/BASELINE, bounded repair, and a final verification gate
 

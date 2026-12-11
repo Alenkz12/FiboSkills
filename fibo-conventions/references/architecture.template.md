@@ -11,6 +11,8 @@
 
 {Summarize what problem this system solves, who/what interacts with it, and the core architectural model in concise prose. Pair with one high-level system context diagram (C4 Level 1/2).}
 
+{If a system requirements document exists, summarize the few commitments that drive the architecture and link to their document with the relevant requirement IDs.}
+
 ```mermaid
 flowchart LR
   caller_001["Caller / Client"] -->|request| core_service_002["Core Service"]

@@ -1,6 +1,6 @@
-# Batch doc sync when the user requests a commit or an explicit sync (rules)
+# Local task commits and explicit doc sync
 
-> This file is part of the `fibo-conventions` skill. **This flow triggers only when the user explicitly requests a commit or a sync**; all other scenarios go through the regular reverse sync in `sync.md`.
+> Follow §1 for development wrap-up and explicit commit requests. Follow §2–10 when the user requests batch doc sync. Regular reverse sync follows `sync.md`.
 > For the cross-OS command to obtain system time see `sync.md` §2.3. For the code / document jump-tag format see `markdown.md`.
 > The sync helper commands and `.fibo/index.json` v2 schema are defined by this document; no project-local spec is required.
 
@@ -12,25 +12,39 @@
 >
 > No repository-specific spec is assumed to ship alongside it.
 
-## 1. Trigger conditions (strictly tightened)
+## 1. Task commits
 
-| Example trigger phrasing | Behavior |
-| --- | --- |
-| "sync the docs", "sync docs", "align the docs", "align the docs with the code", "update the doc anchors", "commit for me", "/commit", "commit it" | Go through this flow |
+### 1.1 Decide at development wrap-up
 
-**Two core constraints**:
-1. **The AI does no git writes**: this flow does **not** run `git add` / `git commit` / `git push`. Whether to commit is the user's own decision.
-2. **The baseline source is committed code**: the script reads the `lastSyncHash..HEAD` range. Uncommitted changes in the working tree do **not** participate in this analysis; if the user wants uncommitted changes to be synced too, remind them to commit first.
+Apply this decision once to a development task with committable changes. Finish implementation, pass applicable final verification, complete regular reverse sync, and write any required `diff.md` first. For an epic, make the decision once after the epic passes final verification. Honor the user's explicit commit instructions for this task first.
 
-**Cases that do not trigger**: the user just changed code without saying sync; the user asks "what's the status"; the user is writing docs; the AI proactively wants to "do it while at it" — none of these trigger.
+Read [config.md](../../config.md) from the `fibo-conventions` skill directory. This plain-text file uses one English `key:value` setting per line. A single `autocommit:true` setting authorizes the local commit in §1.2 with no further prompt. Use `autocommit:false` if the file cannot be read or the entry is missing, invalid, or duplicated.
 
----
-
-## 2. Core sequence
+With `autocommit:false`, deliver the task result and ask once whether the user wants a commit for this task. Start §1.2 only after the user accepts. An explicit request to commit, including a reply accepting the offer, applies to that task.
 
 ```mermaid
 flowchart TD
-  sync_request_001["User requests commit / sync"] --> ensure_index_002["Call ensure-index<br/>create or reconcile v2 schema"]
+  development_done_001["Development verified and required diff.md recorded"] --> read_config_002["Read the skill's config.md"]
+  read_config_002 -->|autocommit true| task_commit_003["Summarize the task diff and commit"]
+  read_config_002 -->|autocommit false or default| commit_offer_004["Ask about a one-time commit"]
+  commit_offer_004 -->|User accepts| task_commit_003
+```
+
+### 1.2 Create the local commit
+
+1. In each affected Git repository, review `git status --short`, `git diff --cached` and `git diff` for the task paths, and the contents of new files. Include the changes made for this task and any `diff.md` produced or refreshed for it. Honor any scope the user explicitly specified. Use the task's starting state to identify pre-existing edits. If a path contains both, isolate the task hunks while preserving the other changes and their staging. If isolation cannot be verified, report the overlap and leave the task uncommitted.
+2. Write the commit subject and any useful body from the reviewed diff. For whole-file changes, run `git --literal-pathspecs add -N -- <new task paths>` if there are untracked task files, then use `git --literal-pathspecs commit --only -m "<summary>" -- <task paths>` with the exact file paths. Include both paths for a rename. Keep the operation local.
+3. Verify the commit with `git show --oneline --name-status HEAD` and report its hash and subject. If Git rejects the commit, report the specific failure.
+
+---
+
+## 2. Explicit doc sync
+
+Batch doc sync starts when the user asks to sync the docs or refresh their anchors. It analyzes the committed range `lastSyncHash..HEAD` using the sync helper. Working-tree changes enter that range after a separate commit.
+
+```mermaid
+flowchart TD
+  sync_request_001["User requests doc sync"] --> ensure_index_002["Call ensure-index<br/>create or reconcile v2 schema"]
   ensure_index_002 -->|Failure| index_failure_003["Stop; keep the existing index unchanged"]
   ensure_index_002 -->|Success| list_repos_004["Call list-repos<br/>get repo layout and pre-check working tree"]
   list_repos_004 --> dirty_check_005{"Uncommitted changes?"}
@@ -74,7 +88,7 @@ Field constraints:
 
 ## 4. Mandatory script invocation (no longer assembling git commands directly)
 
-**The AI no longer assembles `git status` / `git diff` / `git log` / `git show` itself**. All sync baseline queries go uniformly through the script `<skill-root>/scripts/sync-helper.{sh,ps1}`.
+Run all batch doc sync baseline queries through `<skill-root>/scripts/sync-helper.{sh,ps1}`.
 
 ### 4.1 Locate the script path
 
@@ -164,7 +178,7 @@ After `list-changes` gives the change-file list, you need to find "MD that menti
 The report is fully text-based, the git commands themselves do not appear:
 
 ```
-Doc sync complete (the AI made no git commit; whether to commit is the user's decision).
+Doc sync complete.
 
 Repo layout: ., packages/ui
 Analysis range:
@@ -188,10 +202,10 @@ Doc sync report:
 
 ---
 
-## 8. Mandatory constraints
+## 8. Mandatory constraints for batch doc sync
 
-- ❌ Do not trigger this flow when the user has not explicitly requested commit / sync
-- ❌ Do not perform any git write (add / commit / push) in this flow
+- ✅ Start batch doc sync only on an explicit doc sync request
+- ✅ Keep Git access read-only during batch doc sync
 - ❌ Do not reuse the previous script output from memory / conversation history — re-call the script each time to get data
 - ❌ Do not skip the leading `ensure-index`; if it fails, stop before `list-repos` and do not advance any baseline
 - ❌ Do not bypass the script to assemble git commands directly
@@ -278,10 +292,10 @@ Boundaries:
 - A contract error blocks claiming synchronized completion, but does not authorize commit-sync to edit production/test code.
 
 ---
-name: commit / explicit-sync-triggered batch doc sync conventions
+name: Local task commit and explicit doc sync conventions
 
-update-time: 2026-10-10 14:18
+update-time: 2026-12-11 11:44
 
-description: Explicit-sync rules for mirrored new-test paths, the five feature artifacts, typed truth, consistency checks, and repo baselines
+description: Development commit settings and committed-history doc sync rules
 
 ---

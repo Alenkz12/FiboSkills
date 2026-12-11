@@ -1,7 +1,7 @@
 # Reverse sync between design docs and code (rules)
 
 > This file is part of the `fibo-conventions` skill. It must be obeyed **at task wrap-up when this round touched code**.
-> For the batch sync flow dual-triggered by commit / sync-only see `commit-sync.md`.
+> For the commit decision after reverse sync and for explicit batch doc sync, see `commit-sync.md`.
 
 ## 1. Trigger conditions and typed truth sources
 
@@ -265,7 +265,7 @@ Read only, do not modify; do not change any file.
 ---
 name: Reverse-sync conventions between design docs and code
 
-update-time: 2026-10-10 14:16
+update-time: 2026-12-11 11:42
 
 description: Reverse-sync rules for mirrored new-test paths and the five feature artifacts using typed truth sources and protected test oracles
 
