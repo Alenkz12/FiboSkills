@@ -50,7 +50,7 @@ Only the following kinds of MD documents **can** be targets of reverse sync:
 1. Backfill the code location into the "implementation location" area under the **corresponding AC entry** in `spec.md` using a code jump tag (`class=code`, see `markdown.md` §3), so AC ↔ code are presented side by side.
 2. If `design.md` / `plan.md` exist, fix implementation-detail paths, interface names, and status/reference drift without silently changing approved behavior or design direction.
 3. If `test.md` exists, update existing-test paths, commands, environment facts, and real execution evidence only. A `new` test source must still satisfy the nearest-project-root `src/` → sibling `test/` mirror; a wrong location is implementation nonconformance, not path drift that routine sync may normalize. A changed oracle, command, or implementation revision invalidates the prior PASS until Verify runs again. Do not change Given/When/Then, expected values, thresholds, or oracle to match the implementation.
-4. If a real diff / patch / working-tree diff exists and final test evidence is PASS or explicit WAIVED, call `fibo-recording-diff` to generate or refresh `diff.md`; fabricating hunks from memory is forbidden. If prerequisites are missing, mark `diff.md` as `Not-updated` and explain why.
+4. After final PASS or explicit WAIVED, use the isolated implementation diff from `commit-sync.md` §1.2 or verified session edits outside Git. Pass it to `fibo-recording-diff` to refresh only this contribution in `diff.md`. Never infer hunks from memory. If prerequisites are missing, mark `diff.md` as `Not-updated` and explain why.
 
 **Secondary target**: if the change belongs to cross-feature global design (e.g. adding a module, adjusting architecture), sync it to `.fibo/docs/architecture/<file>.md`; if it involves a new decision trade-off, create a new ADR under `.fibo/docs/decisions/`.
 
@@ -202,7 +202,7 @@ At task wrap-up you must give a **design-doc sync report**, in the following for
 Design-doc sync report:
 - .fibo/docs/specs/auth-login/spec.md : Updated (added 2 implementation anchors under AC-1, AC-3 + fixed 1 interface name per the code)
 - .fibo/docs/specs/auth-login/test.md : Updated (refreshed 2 test paths and recorded final PASS from the real verification run; oracle unchanged)
-- .fibo/docs/specs/auth-login/diff.md : Updated (refreshed the reading order and design logic of 3 files / 5 hunks based on the real working-tree diff)
+- .fibo/docs/specs/auth-login/diff.md : Updated (refreshed the reading order and design logic of 3 files / 5 hunks based on the isolated implementation diff)
 - .fibo/docs/specs/auth-legacy/design.md : Updated (marked an obsolete interface path stale, for reference only; source of truth `src/auth/session.ts:120-155`)
 - .fibo/docs/architecture/module-dependency.md : Not-updated (this round did not touch the global module dependency, add it at the next architecture adjustment)
 - .fibo/docs/decisions/0003-token-store.md : No-update-needed (the decision itself is unchanged)
@@ -265,7 +265,7 @@ Read only, do not modify; do not change any file.
 ---
 name: Reverse-sync conventions between design docs and code
 
-update-time: 2026-12-11 11:42
+update-time: 2026-12-14 17:27
 
 description: Reverse-sync rules for mirrored new-test paths and the five feature artifacts using typed truth sources and protected test oracles
 

@@ -156,14 +156,14 @@ flowchart TD
   sub_loop_004 --> status_write_005["After each sub-feature completes<br/>write back the big-feature design.md status table"]
   status_write_005 -->|still have unfinished sub-features| sub_loop_004
   status_write_005 -->|all sub-features verified PASS| epic_verify_006["Run epic test.md<br/>cross-feature integration/E2E gates"]
-  epic_verify_006 -->|PASS| epic_wrap_up_007["Apply the development commit rules for the epic"]
+  epic_verify_006 -->|PASS| epic_wrap_up_007["Review the epic owner’s remaining contribution"]
   epic_verify_006 -->|FAIL| epic_recovery_008["Return to the affected sub-feature<br/>planning/execution pipeline"]
   epic_recovery_008 -->|After repair| epic_verify_006
   epic_verify_006 -->|Explicit WAIVED| epic_waiver_009["Record incomplete epic outcome<br/>do not claim completion"]
   status_write_005 -->|No unfinished item, but skip / waiver exists| epic_waiver_009
 ```
 
-After epic verification passes, apply the [development commit rules](commit-sync.md#11-decide-at-development-wrap-up) once for the epic.
+After epic verification passes, apply the [development commit rules](commit-sync.md#11-decide-at-development-wrap-up) once for the epic owner’s remaining edits. Independent agents apply the same rules when their own verified assignments finish. Their commits do not establish epic PASS.
 
 **Recognition rule** (the skill judges "this is a big-feature splitting directory"): the directory has `test.md`, has no `plan.md`, and `design.md` contains `## Sub-feature splitting`; only when all are met is it handled as a big-feature split.
 
@@ -275,7 +275,7 @@ The templates already have built in:
 ---
 name: .fibo/docs/ document system conventions
 
-update-time: 2026-12-11 11:42
+update-time: 2026-12-14 17:27
 
 description: The .fibo/docs system with system requirements, architecture, the five feature artifacts, epic verification, and document lifecycle rules
 

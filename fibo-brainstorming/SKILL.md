@@ -129,7 +129,7 @@ flowchart TD
   sub_chain_005 --> status_006["Write back the large-feature design.md status table"]
   status_006 -->|More sub-features remain| sub_brainstorm_003
   status_006 -->|All sub-features verified PASS| epic_verify_007["Run epic test.md cross-feature gates"]
-  epic_verify_007 -->|PASS| done_008["Apply the development commit rules for the epic"]
+  epic_verify_007 -->|PASS| done_008["Review the epic owner’s remaining contribution"]
   epic_verify_007 -->|FAIL| repair_route_009["Locate affected sub-feature<br/>return to planning/execution"]
   repair_route_009 -->|After affected pipeline resolves| epic_verify_007
   epic_verify_007 -->|Explicit WAIVED| waived_epic_010["Record incomplete epic outcome<br/>do not claim completion"]
@@ -144,7 +144,7 @@ flowchart TD
 - The sub-feature directory **must be nested** inside `specs/<epic>/`; flattening it into the `specs/` root is forbidden
 - Advance only one sub-feature at a time (serially); do not open multiple sub-spec drafts in parallel
 - Mark a sub-feature `[√]` only after its own Verify PASS. After every sub-feature is `[√]`, run the epic test.md cross-feature gates; only epic PASS completes the large feature. A skip/waiver remains explicitly incomplete.
-- After epic PASS, follow [the development commit rules](../fibo-conventions/references/conventions/commit-sync.md#11-decide-at-development-wrap-up) once for the epic.
+- After epic PASS, follow [the development commit rules](../fibo-conventions/references/conventions/commit-sync.md#11-decide-at-development-wrap-up) once for the epic owner’s remaining edits. Independent agents apply the same rules when their own verified assignments finish. Their commits do not establish epic PASS.
 
 ---
 
@@ -389,7 +389,7 @@ Do not mix the stages of the two skills. The "sign-off" action completed by this
 ---
 name: Fibo brainstorming pre-stage skill
 
-update-time: 2026-12-11 11:42
+update-time: 2026-12-14 17:27
 
 description: Prepare a complete behavior spec, obtain approval through a concise scope summary, then persist it and chain planning, implementation, and verification
 

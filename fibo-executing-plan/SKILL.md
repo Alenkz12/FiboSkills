@@ -27,7 +27,7 @@ description: Use after fibo-writing-plan produces `.fibo/docs/specs/{feature}/te
 ## Core principles
 
 1. **Tasks run in order, no concurrency**: to avoid file-write conflicts
-2. **No dependency on git**: this project may not be a git repo; this skill does not do `status` / `diff` / `commit`
+2. **No dependency on git**: this project may not be a git repo; this skill does not do `status` / `diff` / `commit`. Retain the exact edits made in this session, including per-edit before/after versions for shared paths, for the handoff to `fibo-conventions`
 3. **Prompt-injected constraint, no post-hoc verification**: enforce the implementation boundary by writing the task's involved-files list + "do not modify files outside the list" into the executor prompt. The orchestrator alone may update status/evidence fields in sibling plan.md/test.md; this does not authorize changing their AC/TC, oracle, commands, or scope during execution
 4. **Repair once, then pause; no rollback**: on a task's first failure, automatically diagnose and make one bounded repair attempt; only if the repaired task still fails, pause and let the user choose; do not auto-rollback completed or partial changes
 5. **prod-code has an explicit test mode**: new behavior and regression require trustworthy RED; characterization and reuse-existing require BASELINE GREEN; exempt requires a reason and alternate verification
@@ -206,11 +206,11 @@ Flaky reruns do not count as PASS until the cause is resolved or explicitly waiv
 
 ## Step 5: Development wrap-up
 
-After final verification passes or the user explicitly waives it, invoke `fibo-recording-diff` to generate or refresh `.fibo/docs/specs/<feature>/diff.md` from the real diff. Finish the applicable reverse sync under `fibo-conventions`.
+After final verification passes or the user explicitly waives it, hand this session’s edit evidence to `fibo-conventions` for [isolation](../fibo-conventions/references/conventions/commit-sync.md#12-isolate-and-review-this-sessions-edits). Pass the isolated implementation diff to `fibo-recording-diff` to generate or refresh `.fibo/docs/specs/<feature>/diff.md`. Finish the applicable reverse sync under `fibo-conventions`.
 
 Report the outcome only after Step 4 resolves. Use `Implementation complete ✓` only when every task is `[√]` and final verification is PASS. If a task is skipped, use `Plan execution finished with skips ⚠`. If verification is waived, use `Plan execution finished with verification waiver ⚠`.
 
-For a completed standalone feature, follow [the development commit rules](../fibo-conventions/references/conventions/commit-sync.md#11-decide-at-development-wrap-up). When delivering a sub-feature as part of an epic, return control to the epic for its commit decision after epic verification.
+At the end of this agent’s verified assignment, follow [the development commit rules](../fibo-conventions/references/conventions/commit-sync.md#11-decide-at-development-wrap-up) for its own contribution. If this same session owns the entire epic, return to epic verification before the commit decision. Independent agents never delegate their uncommitted edits to the epic owner.
 
 ```
 <outcome line selected by the rule above>
@@ -267,7 +267,7 @@ flowchart LR
 ---
 name: Fibo executing-plan skill
 
-update-time: 2026-12-11 11:44
+update-time: 2026-12-14 17:27
 
 description: Execute AC↔TC tasks with mirrored src→test paths, trustworthy RED/BASELINE, bounded repair, and a final verification gate
 

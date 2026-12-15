@@ -1,40 +1,69 @@
-# Local task commits and explicit doc sync
+# Local commits by agent and explicit doc sync
 
-> Follow §1 for development wrap-up and explicit commit requests. Follow §2–10 when the user requests batch doc sync. Regular reverse sync follows `sync.md`.
-> For the cross-OS command to obtain system time see `sync.md` §2.3. For the code / document jump-tag format see `markdown.md`.
-> The sync helper commands and `.fibo/index.json` v2 schema are defined by this document; no project-local spec is required.
+> Use §1 for one agent's contribution. Use §2–10 only for an explicit batch doc sync. Regular reverse sync follows `sync.md`. For system time see `sync.md` §2.3. For jump tags see `markdown.md`. This document defines the sync commands and `.fibo/index.json` v2 schema independently of project specs.
 
-> Distribution note: this skill is self-contained.
->
-> - §2 defines invocation order and failure boundaries.
-> - §3 defines the v2 schema.
-> - §4 defines helper commands and exit codes.
->
-> No repository-specific spec is assumed to ship alongside it.
-
-## 1. Task commits
+## 1. One local commit per agent and assignment
 
 ### 1.1 Decide at development wrap-up
 
-Apply this decision once to a development task with committable changes. Finish implementation, pass applicable final verification, complete regular reverse sync, and write any required `diff.md` first. For an epic, make the decision once after the epic passes final verification. Honor the user's explicit commit instructions for this task first.
+Each agent, including agents running in different harnesses, finishes, verifies and commits its own work independently. Two sessions on the same feature still have separate contributions. No lead agent collects everyone's uncommitted work. For a single session delivering an entire epic, decide once after epic verification. Independently assigned agents finish their own verified scope without waiting for the epic. Only the epic owner reports epic completion after the epic gates pass.
 
-Read [config.md](../../config.md) from the `fibo-conventions` skill directory. This plain-text file uses one English `key:value` setting per line. A single `autocommit:true` setting authorizes the local commit in §1.2 with no further prompt. Use `autocommit:false` if the file cannot be read or the entry is missing, invalid, or duplicated.
+Honor the user's explicit instructions for this assignment first. Complete applicable final verification, reverse sync and any required `diff.md` before publishing. Use §1.2 to prepare the isolated implementation diff **before** recording it. Previewing never authorizes a commit.
 
-With `autocommit:false`, deliver the task result and ask once whether the user wants a commit for this task. Start §1.2 only after the user accepts. An explicit request to commit, including a reply accepting the offer, applies to that task.
+Read [config.md](../../config.md) in this skill. One `autocommit:true` line authorizes local publication without a prompt. Treat false, missing, unreadable, invalid or duplicate settings as disabled. When disabled and the user has given no commit instruction, offer once at delivery. Use `--explicit` only for a user-requested commit or an accepted offer. Honor a request to skip the commit even when enabled. Never push automatically.
 
 ```mermaid
 flowchart TD
-  development_done_001["Development verified and required diff.md recorded"] --> read_config_002["Read the skill's config.md"]
-  read_config_002 -->|autocommit true| task_commit_003["Summarize the task diff and commit"]
-  read_config_002 -->|autocommit false or default| commit_offer_004["Ask about a one-time commit"]
-  commit_offer_004 -->|User accepts| task_commit_003
+  evidence_001["Collect this session's edits"] --> select_002{"Entire file owned?"}
+  select_002 -->|Yes| whole_003["Select literal file paths"]
+  select_002 -->|No| isolate_004["Extract edits or split a patch"]
+  whole_003 --> review_005["Preview and verify isolated diff"]
+  isolate_004 --> review_005
+  review_005 -->|Unclear ownership| report_006["Report overlap and keep work intact"]
+  review_005 -->|Verified| sync_007["Sync docs and preview final contribution"]
+  sync_007 --> allowed_008{"Commit authorized?"}
+  allowed_008 -->|Yes| publish_009["Serialize publication and replay on latest HEAD"]
+  allowed_008 -->|No| leave_010["Leave uncommitted"]
+  publish_009 -->|Committed| verify_011["Check returned hash and remaining edits"]
+  publish_009 -->|Already present| skip_012["Skip duplicate"]
+  publish_009 -->|Changed context| isolate_004
 ```
 
-### 1.2 Create the local commit
+### 1.2 Isolate and review this session's edits
 
-1. In each affected Git repository, review `git status --short`, `git diff --cached` and `git diff` for the task paths, and the contents of new files. Include the changes made for this task and any `diff.md` produced or refreshed for it. Honor any scope the user explicitly specified. Use the task's starting state to identify pre-existing edits. If a path contains both, isolate the task hunks while preserving the other changes and their staging. If isolation cannot be verified, report the overlap and leave the task uncommitted.
-2. Write the commit subject and any useful body from the reviewed diff. For whole-file changes, run `git --literal-pathspecs add -N -- <new task paths>` if there are untracked task files, then use `git --literal-pathspecs commit --only -m "<summary>" -- <task paths>` with the exact file paths. Include both paths for a rename. Keep the operation local.
-3. Verify the commit with `git show --oneline --name-status HEAD` and report its hash and subject. If Git rejects the commit, report the specific failure.
+**Before editing**, record the starting HEAD, staged and unstaged edits and untracked files for the affected paths. Retain the actual edits made by this session, including tests and docs. For shared paths keep a private before/after pair per edit or the exact patch sent to the editor. Check the pair against the intended edit. If another writer changed the file during that interval, exclude their lines. A time interval, a task file list, a clean start or shared staging alone cannot establish authorship.
+
+At wrap-up reread `git status --short`, `git diff --cached`, `git diff` and any new files. **Always attempt isolation** when a path is shared. From each repository root run `scripts/agent-commit.py` in the installed `fibo-conventions` directory with Python 3.9+ and Git 2.36+. On Windows, use `py -3` in place of `python3` when appropriate. Replace the placeholders with actual paths.
+
+```sh
+python3 "<skill-root>/scripts/agent-commit.py" preview -- "src/owned.ts" "test/owned.test.ts"
+python3 "<skill-root>/scripts/agent-commit.py" preview --edit "src/shared.ts" "<before>" "<after>" -- "src/owned.ts"
+python3 "<skill-root>/scripts/agent-commit.py" preview --patch "<selected.patch>"
+```
+
+| Situation | Selection |
+| --- | --- |
+| Every change in the file belongs to this assignment | Pass exact repo-relative paths after `--`. Include both sides of a rename. Review new files, deletions, binary and mode changes in full. |
+| Other edits in the same file | Pass `--edit PATH BEFORE AFTER` for each verified edit to an existing regular file, in application order. BEFORE and AFTER are private copies outside the worktree. The helper replays only the differences onto HEAD. |
+| Mixed hunk, missing snapshots or a rejected replay | Use edit evidence to split the real diff down to the changed lines. Build a Git patch from current HEAD to just the owned version in a private location. Keep context lines from HEAD, remove unrelated additions and restore unrelated deletions as context. Pass it with `--patch`. Never temporarily undo a peer's edits in the checkout. |
+| Both mixed and exclusive files | Combine the options in one preview. A shared path must never also appear in the whole-file list. |
+| Overlapping edits with unclear attribution or a dependency on unfinished work | Try a finer split and verify it. If still unsafe, leave this contribution uncommitted and report the exact path, conflicting edits and attempted isolation. Keep others' staging intact. |
+
+Preview writes a Git diff to stdout and `REVIEW <token>` to stderr. The token identifies the base, candidate tree and worktree/branch. Private indexes leave HEAD, shared staging and working files unchanged. Read the full preview against the session's edit evidence. The agent determines authorship and the helper checks content. Verify the isolated change can stand alone, rerunning affected checks on the candidate when a mixed checkout could mask a dependency. For `diff.md`, pass only the implementation preview to `fibo-recording-diff`. Preview again after adding this session's documentation edits. Remove private copies and patches after use.
+
+### 1.3 Publish and verify
+
+Use the final review token and a message drawn from its diff. Never substitute a fresh whole-file read, shared-index commit, broad staging, stash, reset or checkout for the reviewed selection.
+
+```sh
+python3 "<skill-root>/scripts/agent-commit.py" commit "<token>" -m "<summary>"
+```
+
+- The helper waits up to 15 seconds for Git's worktree index lock, replays the reviewed edits on the latest HEAD and separately updates a copy of the real index. It preserves unrelated staged and unstaged edits, including within one file. Already committed edits are skipped. An empty remainder creates no commit.
+- Executable commit hooks run against a private checkout of the candidate with its own index. Ignored dependencies and local build outputs are absent there. Report hook failures and fix the underlying issue. Never bypass a required hook or signing setting. A post-commit error leaves the new commit in place.
+- Overlap, changed branch, rewritten history, missing edits, unresolved Git operations, hook rejection or a competing ref update block publication. Recheck actual state and retry isolation when recoverable. On contention, wait for the writer and retry. Never remove another writer's lock or force an update.
+- Verify `git show --format=fuller <returned-hash>`, the remaining staged and unstaged diffs and new-file status. Another agent may already have advanced HEAD. Report that exact hash and subject, a verified duplicate, or the specific failure. If the helper reports a published hash with a follow-up error, inspect that commit and the prepared index before any recovery. Never blindly repeat publication.
+- Run `python3 "<skill-root>/test/scripts/test_agent_commit.py"` to exercise the helper in disposable repositories.
 
 ---
 
@@ -86,7 +115,7 @@ Field constraints:
 
 ---
 
-## 4. Mandatory script invocation (no longer assembling git commands directly)
+## 4. Mandatory script invocation for batch doc sync
 
 Run all batch doc sync baseline queries through `<skill-root>/scripts/sync-helper.{sh,ps1}`.
 
@@ -292,10 +321,10 @@ Boundaries:
 - A contract error blocks claiming synchronized completion, but does not authorize commit-sync to edit production/test code.
 
 ---
-name: Local task commit and explicit doc sync conventions
+name: Local commits by agent and explicit doc sync conventions
 
-update-time: 2026-12-11 11:44
+update-time: 2026-12-14 17:30
 
-description: Development commit settings and committed-history doc sync rules
+description: Per-agent commits and committed-history doc sync
 
 ---

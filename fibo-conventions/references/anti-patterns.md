@@ -102,7 +102,7 @@
 | --- | --- | --- | --- | --- |
 | AP-CS-01 | Auto-committing with `autocommit:false` or treating an explicit sync request as permission to commit | Use `autocommit:true` after completed development or get explicit authorization for the task commit | Respect the configured commit decision | commit-sync.md §1 |
 | AP-CS-02 | Guessing the working-tree state from conversation history | Review the current Git status and actual task diffs, or use the sync helper for batch doc sync | Commit scope and sync baselines come from Git | commit-sync.md §1.2, §4 |
-| AP-CS-03 | Whole-tree staging or a commit that includes unrelated staged changes | Select the current task's exact paths or isolated hunks | Preserve unrelated changes and staging | commit-sync.md §1.2 |
+| AP-CS-03 | Whole-tree staging or a commit that includes unrelated staged changes | Review the agent's own full files or isolated edits in a private index | Preserve unrelated changes and staging | commit-sync.md §1.2 |
 | AP-CS-04 | On a sync-only trigger, acting directly without warning about uncommitted changes | Warn first and wait for the user's reply | sync-only must warn | commit-sync.md §2 |
 | AP-CS-05 | Quietly modifying MD but producing no sync report | Must output a report after modifying | If you modified, you must report | commit-sync.md §8 |
 | AP-CS-06 | Skipping the `.fibo/index.json` update | Update hash + time on every sync | index.json must advance | commit-sync.md §8 |
@@ -114,6 +114,9 @@
 | AP-CS-12 | commit-sync skips `test.md` or `diff.md` | Treat both as members of the quintet; test results require real execution and diff hunks require a real diff | Evidence artifacts cannot be reconstructed from memory | commit-sync.md §6 / §8 / §10 |
 | AP-CS-13 | commit-sync changes an obsolete implementation detail without preserving useful context, or marks a signed AC stale from code alone | Mark only obsolete implementation details stale; route behavior/oracle changes through sign-off | Incremental sync preserves context and authority boundaries | commit-sync.md §6 / §7 |
 | AP-CS-14 | test.md declares PASS/WAIVED without command/revision evidence or explicit waiver scope/reason/impact | Return to `fibo-testing` Verify or obtain the user's explicit waiver before synchronized completion | Final status must be auditable | commit-sync.md §10 |
+| AP-CS-15 | Skipping a commit just because other agents edited the same file | Try per-edit extraction or split the patch down to independently verifiable lines | A shared file can contain disjoint contributions | commit-sync.md §1.2 |
+| AP-CS-16 | Treating the shared index or the whole assignment as proof of authorship | Match the preview to this session's actual edits, including changes to docs | Different harnesses can edit the same feature | commit-sync.md §1.2 |
+| AP-CS-17 | Publishing whole paths after reviewing only selected lines or verifying a moving HEAD | Use the final review token and verify the returned commit hash and remaining edits | Another agent can finish at any time | commit-sync.md §1.3 |
 
 ## AP-DS-* `.fibo/docs/` document system
 
@@ -158,7 +161,7 @@
 ---
 name: Collaboration Conventions Anti-Pattern Gallery (anti-patterns)
 
-update-time: 2026-12-11 11:42
+update-time: 2026-12-14 17:27
 
 description: Anti-patterns for src→test placement, typed truth, the five feature artifacts, test evidence, diff maintenance, and docs lifecycle
 

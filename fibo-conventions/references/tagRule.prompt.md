@@ -17,7 +17,7 @@
 
 ## Unified path rules
 
-- Code and ordinary document targets must be relative to the project root, not starting with `/`. For generated analysis articles, use the logical document targets from `fibo-code-analysis/references/prompts/analysisNavigation.prompt.md`, omitting their physical `.fibo/analysis/` storage prefix.
+- Code and ordinary document targets must be relative to the project root, not starting with `/`. For existing analysis articles, use the logical paths in `conventions/markdown.md` §4 and omit the physical `.fibo/analysis/` prefix.
 - Absolute paths are forbidden, e.g. `C:/...`, `D:/...`.
 - Standalone code/document cards display the full target with `Code: ` / `Document: `. Compact tags display only the filename and any code line locator, without a prefix. Graph tags display the diagram title as specified below. Keep complete navigation paths and locators in `href` and graph container IDs.
 - All `href` must start with `#`, and carry `?class=code`, `?class=text`, or `?class=graph`.
@@ -184,7 +184,7 @@ When creating a diagram, replace only its inner standalone link wrapper with the
 ---
 name: Report reference-tag prompt (tagRule)
 
-update-time: 2026-11-17 15:24
+update-time: 2026-12-14 17:19
 
 description: Report reference tags with shared standalone and compact code/document/graph presentation, report-file locators, and single-file or multi-file report archiving rules
 

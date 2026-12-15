@@ -23,7 +23,7 @@ description: Use when analyzing, writing, or reviewing project-level system requ
 | Write / modify any MD document | `references/conventions/markdown.md` | The end must carry `name/update-time/description`; leave one blank line below each of the three meta-info fields; key logic must use Mermaid; paths are relative and do not start with `/` |
 | Write / modify any code | `references/conventions/code.md` | New test sources mirror the nearest project-root `src/` tree under sibling `test/`; semantic naming; comments state WHY; changing code syncs comments |
 | Task wrap-up when this round touched code | `references/conventions/sync.md` | Use typed truth sources: signed spec for intended behavior, code/config for implementation facts, real runs for evidence; the spec/design/test/plan/diff quintet sync together |
-| Finish development or handle an explicit commit / doc sync | `references/conventions/commit-sync.md` | Read `config.md` at development wrap-up. Use the actual task diff for a commit and the committed baseline for explicit doc sync |
+| Finish development or handle an explicit commit / doc sync | `references/conventions/commit-sync.md` | Isolate this session’s verified edits for local commits. Use the committed baseline for explicit doc sync |
 | Analyze, write, or review project-level system requirements | `references/conventions/docs-system.md` §3.3 + `references/requirements.template.md` | Define who the system serves, its scope, observable commitments, and how to verify them |
 | Create or update a document under `.fibo/docs/architecture/` | `references/conventions/docs-system.md` §3.2 + `references/architecture.template.md` | Follow narrative progressive-disclosure structure (`architecture.template.md`), route specs/ADRs/backlog out, and check ADR coverage and links |
 | Create any file under `.fibo/docs/` | `references/conventions/docs-system.md` + the matching template / skill | Route by scope and lifecycle across requirements, specs, architecture, decisions, reports, backlog, and ideas |
@@ -79,9 +79,11 @@ When the task changes code, follow the flow diagram in `references/conventions/s
 
 Finished MD → scan `AP-MD-*`; finished code → scan `AP-CD-*`; wrap-up → scan `AP-SY-*`; commit / sync → scan `AP-CS-*`; created a `.fibo/docs/` file → scan `AP-DS-*`. File: `references/anti-patterns.md`.
 
-### 5. Development commit decision
+### 5. Capture edits before writing and decide at wrap-up
 
-In a Git repository, note any pre-existing edits in paths the task will change so the task's diff can be identified at wrap-up. Once implementation, final verification, reverse sync, and any required `diff.md` are complete, read [config.md](config.md) in this skill folder and follow [the development commit rules](references/conventions/commit-sync.md#11-decide-at-development-wrap-up).
+Before editing in Git, record the starting HEAD, index and working state of affected paths. Retain this session's exact patches or per-edit before/after copies for shared files. Each agent in each harness verifies and commits its own contribution, even on a shared feature.
+
+Follow [the isolation procedure](references/conventions/commit-sync.md#12-isolate-and-review-this-sessions-edits) before recording `diff.md`. Always try to separate mixed hunks. After verification and reverse sync, read [config.md](config.md) and follow [the development commit rules](references/conventions/commit-sync.md#11-decide-at-development-wrap-up) with the final reviewed diff.
 
 ---
 
@@ -106,6 +108,11 @@ Read the references for every activity that applies to the current task.
 | `commit-sync.md` | Development wrap-up or an explicit commit or doc sync request | Development commit setting, scoped Git commits from real diffs, and committed-history doc sync using `.fibo/index.json` and the full 40-char `lastSyncHash` | Commit result or incremental doc sync report, with an `AP-CS-*` self-check |
 | `docs-system.md` | Work on system requirements or architecture, or create or reorganize a file under `.fibo/docs/` | Document categories, naming, templates, architecture delivery (§3.2), and system requirements (§3.3) | Document scope and links are clear. Architecture verifies ADR coverage. System requirements identify observable outcomes and evidence |
 | `library-storage.md` | Read / modify `.fibo/library/` storage (reference library references / favorites / index.json / content copies) | library storage layout, the two semantics Mirror pointer vs Content copy, index.json CRUD lifecycle, position must be `.fibo/`-relative, data formats (index item / mermaid.json / document.md) | Correct read/write or explanation of library storage using the bundled contract and verified target-workspace implementation facts |
+
+### `scripts/`
+
+- `agent-commit.py` previews selected edits and serializes local commits using private indexes. See `commit-sync.md` §1.
+- `sync-helper.sh` and `sync-helper.ps1` handle explicit batch doc sync. See `commit-sync.md` §2–10.
 
 ### `references/anti-patterns.md` (anti-pattern gallery)
 - **When to read**: **a final scan before finishing** any of the five scenarios above; walk the matching group by number prefix (`AP-MD-*` / `AP-CD-*` / `AP-SY-*` / `AP-CS-*` / `AP-DS-*`).
@@ -142,7 +149,7 @@ The `test.md` template is maintained by `fibo-testing/references/test.template.m
 ---
 name: Fibo Collaboration Conventions Entry (L0 dispatcher)
 
-update-time: 2026-12-11 11:42
+update-time: 2026-12-14 17:27
 
 description: Entry point for system requirements, project documents, code layout, and evidence-based synchronization
 

@@ -61,7 +61,7 @@ Writing requirements:
 
 Code, document, and graph navigation tags **must obey** the following target and presentation rules:
 
-- **Must use a complete relative target**: code paths and ordinary Markdown document paths in `href` are relative to the **project root**. Generated analysis articles use the logical document targets and graph-owner rules defined in `fibo-code-analysis/references/prompts/analysisNavigation.prompt.md`; do not add the physical `.fibo/analysis/` prefix to those targets
+- **Must use a complete relative target**: code paths and ordinary Markdown document paths in `href` are relative to the **project root**. For existing analysis articles, follow §4 and omit the storage prefix `.fibo/analysis/`. Their graphs belong to the source file or directory, or to `info.md` for the repository root.
 - **Does not start with `/`**: write `src/services/UserService.ts` directly, `/src/services/UserService.ts` is forbidden
 - **No absolute paths**: `C:/...`, `D:/...`, `/Users/...` or any absolute path is forbidden
 - **Visible text follows the presentation**: standalone code/document cards show the full target with `Code: ` / `Document: `; compact tags show only the filename and any code line locator, without a prefix. Graph labels use the diagram title per §5.3. Complete targets and locators remain in `href` and graph container IDs
@@ -193,7 +193,7 @@ Mandatory constraints (`class` is the immutable trait of this tag):
 - **Ordinary document targets must end with `.md`**: even when referencing a directory summary or a section anchor, the path before `?class=text` must land on a concrete `.md` file
 - **The path still obeys §2 of this file**
 
-Standalone document cards use `Document: ` followed by the full target (ending in `.md`). Compact document tags show only the filename without a prefix, per §2.1. For generated analysis articles, use the analysis navigation prompt's logical `.info.md` paths; its supported source-file/directory shortcuts are analysis-specific exceptions to the `.md` target rule. Ordinary document references use their actual project-relative `.md` paths.
+Standalone document cards use `Document: ` followed by the full target (ending in `.md`). Compact document tags show only the filename without a prefix, per §2.1. For existing analysis articles, link a file as `src/example.ts.info.md`, a directory as `src/services/services.info.md`, and the repository root as `info.md`. Keep existing source-file or directory shortcuts only for analysis articles. Ordinary document references use their actual project-relative `.md` paths.
 
 Correct examples:
 - ✅ `Document: docs/api/UserService.md`
@@ -422,7 +422,7 @@ flowchart LR
 ---
 name: Markdown Document Writing Conventions
 
-update-time: 2026-12-11 11:44
+update-time: 2026-12-14 17:19
 
 description: Markdown rules for language, meta-info, Mermaid, complete navigation targets, standalone and compact tags, and typed implementation-anchor authority
 

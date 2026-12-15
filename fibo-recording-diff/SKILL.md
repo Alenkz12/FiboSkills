@@ -1,6 +1,6 @@
 ---
 name: fibo-recording-diff
-description: Use AFTER fibo-executing-plan has completed tasks and fibo-testing has recorded final PASS or explicit WAIVED evidence, during code-change reverse sync, and BEFORE commit-sync when a feature diff.md needs to be generated or refreshed. Records a file-first implementation explanation from a real diff/patch, including test hunks and related TC where useful. Does NOT change production/test code, spec AC, test oracle/results, design decisions, plan status, or commit anything.
+description: Use AFTER fibo-executing-plan has completed tasks and fibo-testing has recorded final PASS or explicit WAIVED evidence, during code-change reverse sync, and BEFORE commit-sync when a feature diff.md needs to be generated or refreshed. Records a file-first implementation explanation from the current agent's isolated diff/patch, including test hunks and related TC where useful. Does NOT change production/test code, spec AC, test oracle/results, design decisions, plan status, or commit anything.
 ---
 
 # Fibo diff-recording skill
@@ -15,7 +15,7 @@ description: Use AFTER fibo-executing-plan has completed tasks and fibo-testing 
 ```mermaid
 flowchart TD
   done_001["Tasks resolved + final verification PASS/WAIVED"] --> locate_002["Locate the feature directory"]
-  locate_002 --> collect_003["Collect the real diff / patch"]
+  locate_002 --> collect_003["Identify this session’s implementation diff"]
   collect_003 --> order_004["Organize files in reading order"]
   order_004 --> summarize_005["Summarize changes file by file"]
   summarize_005 --> explain_006["Explain design logic hunk by hunk"]
@@ -32,7 +32,7 @@ Before entering this skill, the following must be satisfied:
 - `.fibo/docs/specs/<feature>/spec.md`, `design.md`, `test.md`, and `plan.md` already exist
 - test.md records final `PASS`, or an explicit `WAIVED` entry with scope/reason/impact; plain `FAIL` blocks normal diff recording
 - Implementation tasks are resolved, code changes are wrapping up into reverse sync, or the user explicitly requests "record the current diff"
-- A real diff source is obtainable: a patch provided by the user, a working-tree / staged diff, a commit diff, or the comparable changes listed by the previous step's executor
+- The agent has a verifiable implementation patch for this assignment or an explicit user-specified scope for a separate recording request
 
 Handling when not satisfied:
 
@@ -56,17 +56,13 @@ When you need to write `update-time`, actually run the command to get the curren
 
 ---
 
-## Step 2: Collect the real diff
+## Step 2: Collect this agent's implementation diff
 
-Priority:
+1. At development wrap-up, use the reviewed implementation preview from [commit-sync.md §1.2](../fibo-conventions/references/conventions/commit-sync.md#12-isolate-and-review-this-sessions-edits). This applies even with automatic commits disabled. Outside Git, use the executor's verified edit pairs or patch. Exclude the diff record itself.
+2. Check every hunk against this session's edits. Another harness can work on the same feature, file or hunk. Shared staged and unstaged diffs are evidence for splitting, never an automatic selection. If a mixed hunk cannot be isolated, report its path and keep the record intact.
+3. For a separate user-directed recording or explicit history sync, use only the specified patch, commit or range. A recording request grants no permission to commit.
 
-1. A patch / diff explicitly given by the user
-2. The current repo's staged diff
-3. The current repo's working-tree diff
-4. The diff of a specified commit range
-5. The per-file change material provided by the previous step's executor
-
-Requirements:
+When another agent has updated the same `diff.md`, reread it and preserve their text. Update only the sections for this contribution, verify anchors against current files, and return the record's own edit separately for the final commit preview. If two explanations overlap inseparably, report that conflict before overwriting anything.
 
 - Only record changed files / hunks that actually exist
 - Do not paste large chunks of raw diff into the document
@@ -166,8 +162,8 @@ diff record complete:
 ---
 name: Fibo diff-recording skill
 
-update-time: 2026-10-10 12:38
+update-time: 2026-12-14 17:27
 
-description: Generate real-diff-based diff.md only after final test evidence, while keeping test strategy and results in test.md
+description: Record each agent’s verified implementation diff
 
 ---
