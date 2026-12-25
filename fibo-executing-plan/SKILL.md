@@ -1,6 +1,6 @@
 ---
 name: fibo-executing-plan
-description: Use after fibo-writing-plan produces `.fibo/docs/specs/{feature}/test.md` + `plan.md` and before implementation. Executes tasks serially, enforces involved-file, test-artifact access, and new-test src→test mirror boundaries, and requires each prod-code task to follow its declared new-behavior/regression/characterization/reuse-existing/exempt mode. Validates trustworthy RED or BASELINE, alternate proof where justified, targeted GREEN, and a final fibo-testing Verify gate; one bounded automatic repair is allowed before user choice. Invokes fibo-recording-diff only after PASS or explicit WAIVED evidence. Does not run git writes.
+description: Use after fibo-writing-plan produces `.fibo/docs/specs/{feature}/test.md` + `plan.md` and before implementation. Executes tasks serially, enforces involved-file, test-artifact access, and new-test src→test mirror boundaries, and requires each prod-code task to follow its declared new-behavior/regression/characterization/reuse-existing/exempt mode. Validates trustworthy RED or BASELINE, alternate proof where justified, targeted GREEN, and a final fibo-testing Verify gate; up to 10 bounded automatic repair attempts are allowed before user choice. Invokes fibo-recording-diff only after PASS or explicit WAIVED evidence. Does not run git writes.
 ---
 
 # Fibo executing-plan skill (executing-plan)
@@ -20,7 +20,7 @@ description: Use after fibo-writing-plan produces `.fibo/docs/specs/{feature}/te
 ❌ Not applicable:
 - Missing test.md or plan.md → run `fibo-writing-plan` first
 - All tasks are resolved and test.md already has current PASS / explicit WAIVED evidence → proceed to reporting or `fibo-recording-diff`
-- plan.md has `[!] failed` but the user hasn't indicated how to handle it → the automatic repair attempt has already been exhausted; wait for the user's decision (do not start another repair on your own initiative)
+- plan.md has `[!] failed` but the user hasn't indicated how to handle it → the automatic repair attempts (up to 10) have already been exhausted; wait for the user's decision (do not start another repair on your own initiative)
 
 ---
 
@@ -29,7 +29,7 @@ description: Use after fibo-writing-plan produces `.fibo/docs/specs/{feature}/te
 1. **Tasks run in order, no concurrency**: to avoid file-write conflicts
 2. **No dependency on git**: this project may not be a git repo; this skill does not do `status` / `diff` / `commit`. Retain the exact edits made in this session, including per-edit before/after versions for shared paths, for the handoff to `fibo-conventions`
 3. **Prompt-injected constraint, no post-hoc verification**: enforce the implementation boundary by writing the task's involved-files list + "do not modify files outside the list" into the executor prompt. The orchestrator alone may update status/evidence fields in sibling plan.md/test.md; this does not authorize changing their AC/TC, oracle, commands, or scope during execution
-4. **Repair once, then pause; no rollback**: on a task's first failure, automatically diagnose and make one bounded repair attempt; only if the repaired task still fails, pause and let the user choose; do not auto-rollback completed or partial changes
+4. **Up to 10 bounded repairs, then pause; no rollback**: on a task's failure, automatically diagnose and make up to 10 bounded repair attempts; only if the task still fails after 10 attempts (or requires crossing the task boundary), pause and let the user choose; do not auto-rollback completed or partial changes
 5. **prod-code has an explicit test mode**: new behavior and regression require trustworthy RED; characterization and reuse-existing require BASELINE GREEN; exempt requires a reason and alternate verification
 6. **Two completion levels**: an automated task needs targeted GREEN and a justified exempt task needs alternate verification before `[√]`; the feature needs `fibo-testing` Verify PASS before "Implementation complete ✓"
 7. **Verifier does not repair**: final verification only records evidence; repairs remain in this skill's bounded failure flow
@@ -46,11 +46,12 @@ flowchart TD
   serial_executor_003 --> task_loop_005["Begin one task<br/>read canonical contract and boundary"]
   main_executor_004 --> task_loop_005
   task_loop_005 --> tdd_baseline_006{"Declared RED / BASELINE<br/>or exempt premise valid?"}
-  tdd_baseline_006 -->|Repairable setup / selection failure| automatic_repair_007["One bounded repair"]
+  tdd_baseline_006 -->|Repairable setup / selection failure| automatic_repair_007["Bounded repair (up to 10 attempts)"]
   tdd_baseline_006 -->|Yes| task_acceptance_008{"Implement/refactor<br/>target proof + acceptance pass?"}
   task_acceptance_008 -->|No| automatic_repair_007
   automatic_repair_007 --> repaired_acceptance_009{"Failed stage and remaining<br/>task proof now pass?"}
-  repaired_acceptance_009 -->|No| task_user_choice_010["Ask repair / skip / abort / custom"]
+  repaired_acceptance_009 -->|"No (attempts < 10, in-scope)"| automatic_repair_007
+  repaired_acceptance_009 -->|"No (10 attempts exhausted or out-of-scope)"| task_user_choice_010["Ask repair / skip / abort / custom"]
   task_user_choice_010 -->|Continue repair| automatic_repair_007
   task_user_choice_010 -->|Skip| skip_task_011["Record skipped task"]
   task_acceptance_008 -->|More tasks| task_loop_005
@@ -69,9 +70,10 @@ flowchart TD
 flowchart TD
   final_verify_001["fibo-testing Verify"] --> verify_result_002{"Final result?"}
   verify_result_002 -->|PASS| complete_report_003["Complete report + recording-diff"]
-  verify_result_002 -->|FAIL with clear cause| verify_repair_004["One bounded repair + rerun"]
+  verify_result_002 -->|FAIL with clear cause| verify_repair_004["Bounded repair + rerun (up to 10 attempts)"]
   verify_repair_004 -->|PASS| complete_report_003
-  verify_repair_004 -->|Still FAIL| verify_user_choice_005["Ask repair / waiver / abort / custom"]
+  verify_repair_004 -->|"Still FAIL (attempts < 10, in-scope)"| verify_repair_004
+  verify_repair_004 -->|"Still FAIL (10 attempts exhausted or out-of-scope)"| verify_user_choice_005["Ask repair / waiver / abort / custom"]
   verify_user_choice_005 -->|Continue repair| verify_repair_004
   verify_user_choice_005 -->|Explicit waiver| waived_report_006["Record waiver + recording-diff<br/>do not claim complete"]
   verify_result_002 -->|Already explicitly WAIVED| waived_report_006
@@ -138,35 +140,35 @@ After observing each valid transition, the orchestrator—not the task executor�
 Run the task's exact acceptance command from plan.md / test.md:
 
 - Targeted GREEN / alternate verification and acceptance pass → write back plan.md `[√]` and test.md `[G]` / `[V]`, then move to the next task (or, if all are resolved, proceed to Step 4)
-- The executor errors or acceptance fails for the first time → keep the status `[×]` while proceeding to Step 3's single automatic repair attempt
+- The executor errors or acceptance fails → keep the status `[×]` while proceeding to Step 3's bounded automatic repair loop (up to 10 attempts)
 
 
 ---
 
-## Step 3: One automatic repair + failure handling
+## Step 3: Bounded automatic repair (up to 10 attempts) + failure handling
 
-### 3a. Automatic repair (exactly once before asking the user)
+### 3a. Automatic repair (up to 10 attempts before asking the user)
 
-On the task's first repairable execution or acceptance failure:
+On a task's repairable execution or acceptance failure (while fewer than 10 automatic repair attempts have been used for this task):
 
 1. Preserve the failure evidence and diagnose the direct cause with read-only checks.
-2. Make **one focused repair attempt** within the task's original involved-files boundary and existing authorization. When no file edit is appropriate (for example, a transient executor failure), the repair may be a corrected re-execution after addressing the diagnosed cause.
+2. Make **a focused repair attempt** within the task's original involved-files boundary and existing authorization. When no file edit is appropriate (for example, a transient executor failure), the repair may be a corrected re-execution after addressing the diagnosed cause.
 3. Rerun the task's **original failing method unchanged** once (RED/BASELINE validation or acceptance, whichever failed).
 4. If the failed method and all required subsequent task proof pass, mark the task `[√]` and continue automatically.
-5. If execution or acceptance still fails, mark the task `[!]` and proceed to Step 3b.
+5. If execution or acceptance still fails and fewer than 10 automatic repair attempts have been used on this task (and the cause remains in-scope), repeat from step 1. Once 10 automatic repair attempts have been exhausted (or an out-of-scope boundary blocks repair), mark the task `[!]` and proceed to Step 3b.
 
-One automatic repair attempt means one diagnosis-and-remediation cycle followed by one acceptance rerun. Diagnostic commands do not consume extra attempts, but repeated speculative edits or repeated acceptance reruns are forbidden. If a repair would require files outside the involved-files list, a changed acceptance contract, destructive action, new permission, or external coordination, do not cross that boundary; record it as the repair failure reason and proceed to Step 3b.
+Each automatic repair attempt means one diagnosis-and-remediation cycle followed by one acceptance rerun, capped at **10 attempts per task**. Diagnostic commands do not consume extra attempts, but unguided speculative edits are forbidden. If a repair would require files outside the involved-files list, a changed acceptance contract, destructive action, new permission, or external coordination, do not cross that boundary; record it as the repair failure reason and proceed immediately to Step 3b.
 
-When a subagent executes the task, keep the repair serial. Reuse the same executor context when possible; otherwise provide the repair executor with the original failure evidence, the same involved-files list, and the same hard constraints.
+When a subagent executes the task, keep repairs serial. Reuse the same executor context when possible; otherwise provide the repair executor with the failure evidence, the same involved-files list, and the same hard constraints.
 
-### 3b. Ask the user only after the automatic repair also fails
+### 3b. Ask the user only after automatic repair attempts are exhausted (or out-of-scope)
 
-After the automatic repair has been exhausted, **do not continue and do not roll back**. Report both failure stages and give the user four choices:
+After the 10 automatic repair attempts have been exhausted (or an out-of-scope boundary blocks repair), **do not continue and do not roll back**. Report the failure history and give the user four choices:
 
 ```
 task-NN: <one-line title> failed
 Initial failure: <invalid RED/BASELINE/exempt premise / executor error / acceptance command did not pass / file cannot be written / ...>
-Automatic repair attempted: <what was repaired or why an in-scope repair was impossible>
+Automatic repairs attempted (<count>/10): <summary of repairs attempted or why an in-scope repair was impossible>
 Result after repair: <remaining error / acceptance output>
 
 Done: task-01, task-02 (code changes kept, not rolled back)
@@ -174,13 +176,13 @@ Skipped: <task IDs, or none>
 Not started: task-NN+1, task-NN+2, ...
 
 Please choose one to continue:
-(a) Continue repairing task-NN: make one additional focused repair attempt, then rerun the failed RED/BASELINE or acceptance method once
+(a) Continue repairing task-NN: authorize up to 10 additional focused repair-and-rerun attempts
 (b) Skip task-NN: mark it `[↷] skipped` and continue with task-NN+1 (accept an incomplete implementation)
 (c) Abort the entire plan: keep all completed and partial changes; call this skill again when ready
 (d) Other handling: provide instructions, such as "I fixed it manually; rerun acceptance" or authorize a specific scope / acceptance-method change
 ```
 
-Continue only after the user chooses. **Do not select an option on the user's behalf.** If the user chooses (a), that authorization covers one additional repair-and-acceptance cycle; if it still fails, show the same four choices again. If the user chooses (b), mark `[↷]` before proceeding to the next task or Step 4. If the user chooses (d), follow only the handling they explicitly authorize.
+Continue only after the user chooses. **Do not select an option on the user's behalf.** If the user chooses (a), that authorization covers up to 10 additional repair-and-acceptance cycles; if it still fails after exhausting them, show the same four choices again. If the user chooses (b), mark `[↷]` before proceeding to the next task or Step 4. If the user chooses (d), follow only the handling they explicitly authorize.
 
 ---
 
@@ -196,8 +198,8 @@ When every task is `[√]` or `[↷]`, invoke `fibo-testing` Verify. It runs the
 `fibo-testing` records commands, environment/revision, PASS/FAIL, and concise evidence in test.md; it does not modify production code or tests.
 
 - **PASS**: mark applicable TC `[√] final-passed`; proceed to Step 5.
-- **FAIL with a clear in-scope cause**: make one bounded repair within the union of the original plan tasks' involved-files boundaries; `read-only` test artifacts remain non-writable. Rerun the failed gate and its dependent gates once.
-- **FAIL after repair, or repair needs a broader boundary**: mark test.md FAIL and pause. Offer (a) one additional explicitly authorized repair, (b) an explicit verification waiver with scope/reason/impact, (c) abort, or (d) custom handling.
+- **FAIL with a clear in-scope cause**: make up to 10 bounded repair-and-rerun attempts within the union of the original plan tasks' involved-files boundaries; `read-only` test artifacts remain non-writable. Rerun the failed gate and its dependent gates after each repair until PASS or 10 attempts are exhausted.
+- **FAIL after 10 repair attempts, or repair needs a broader boundary**: mark test.md FAIL and pause. Offer (a) up to 10 additional explicitly authorized repair attempts, (b) an explicit verification waiver with scope/reason/impact, (c) abort, or (d) custom handling.
 - **WAIVED**: only after the user's explicit choice; write `[↷]` and the exact waiver evidence in test.md. Proceed to diff recording, but never use the complete-success wording.
 
 Flaky reruns do not count as PASS until the cause is resolved or explicitly waived.
@@ -236,14 +238,14 @@ At the end of this agent’s verified assignment, follow [the development commit
 - ❌ Do not copy a second set of RED/GREEN commands into plan.md; execute the canonical test.md §5 row
 - ❌ Do not claim feature completion before final Verify PASS
 - ❌ Do not auto-rollback a failed task's code changes
-- ❌ Do not make more than one automatic repair-and-acceptance cycle before asking the user
+- ❌ Do not make more than 10 automatic repair-and-acceptance cycles per task (or final verification gate) before asking the user
 - ❌ Do not broaden the involved-files boundary, permissions, or acceptance contract during automatic repair
 - ❌ Do not run `git add` / `git commit` / `git push` in any task
 - ❌ Do not force non-`prod-code` tasks to write tests
-- ❌ After the automatic repair also fails, do not decide repair / skip / abort / custom handling for the user
+- ❌ After automatic repair attempts are exhausted, do not decide repair / skip / abort / custom handling for the user
 - ❌ Do not grant a verification waiver on the user's behalf
 - ✅ Allowed: the orchestrator may write back only plan.md task status and test.md TC status/evidence immediately after each verified transition, even though these control-plane files are not task implementation files
-- ✅ Allowed: after the user's explicit "continue repairing" choice, make one additional bounded repair-and-acceptance cycle
+- ✅ Allowed: after the user's explicit "continue repairing" choice, make up to 10 additional bounded repair-and-acceptance cycles
 - ✅ Allowed: reference the spec.md / design.md / test.md paths in the subagent prompt for it to self-read
 
 ---
@@ -267,7 +269,7 @@ flowchart LR
 ---
 name: Fibo executing-plan skill
 
-update-time: 2026-12-14 17:27
+update-time: 2026-12-25 11:51
 
 description: Execute AC↔TC tasks with mirrored src→test paths, trustworthy RED/BASELINE, bounded repair, and a final verification gate
 

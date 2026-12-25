@@ -344,8 +344,8 @@ After sign-off passes, **auto-chain execution** (no need to ask the user again, 
 
 > **Do not stop between stages to ask "should we proceed to the next step"** — the user's single sign-off at Step 6 = authorization to run the full spec → design/test/plan → TDD implementation → verification chain. Only stop in the following cases:
 > - `fibo-writing-plan` hard self-review fails (AC/TC/task coverage incomplete, out of bounds, or a prod-code task lacks a valid test contract)
-> - `fibo-executing-plan` a task still fails after its one automatic repair attempt (offer repair / skip / abort / custom handling and wait for the user's choice)
-> - `fibo-testing` final verification fails and the bounded repair still does not pass (offer repair / waiver / abort / custom handling and wait for the user's choice)
+> - `fibo-executing-plan` a task still fails after up to 10 automatic repair attempts (offer repair / skip / abort / custom handling and wait for the user's choice)
+> - `fibo-testing` final verification fails and up to 10 bounded repair attempts still do not pass (offer repair / waiver / abort / custom handling and wait for the user's choice)
 > - The user explicitly calls a halt during the chaining
 
 ---
@@ -389,7 +389,7 @@ Do not mix the stages of the two skills. The "sign-off" action completed by this
 ---
 name: Fibo brainstorming pre-stage skill
 
-update-time: 2026-12-14 17:27
+update-time: 2026-12-25 11:51
 
 description: Prepare a complete behavior spec, obtain approval through a concise scope summary, then persist it and chain planning, implementation, and verification
 
